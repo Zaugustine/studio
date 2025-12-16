@@ -32,7 +32,7 @@ interface StyleSettingsProps {
 }
 
 const fonts = ['宋体', '黑体', '楷体', '仿宋', '微软雅黑', 'Arial', 'Times New Roman'];
-const numberingStyles = ['1, 2, 3...', '1.1, 1.2, 1.3...', '1.1.1, 1.1.2...', 'a, b, c...', '(1), (2), (3)...', '无编号'];
+const numberingStyles = ['1, 2, 3...', '1.1, 1.2, 1.3...', '1.1.1, 1.1.2...', 'a, b, c...', '(1), (2), (3)...', '一, 二, 三...', '(一), (二), (三)...', '无编号'];
 
 export function StyleSettings({ settings, onSettingsChange }: StyleSettingsProps) {
   const handleLevelChange = (level: string, key: 'font' | 'size' | 'numbering', value: string | number) => {
