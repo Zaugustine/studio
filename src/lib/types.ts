@@ -9,6 +9,7 @@ export type ProposalChapter = {
   title: string;
   wordCount: number;
   content: string;
+  level: number;
 };
 
 export type ProposalOutline = ProposalChapter[];

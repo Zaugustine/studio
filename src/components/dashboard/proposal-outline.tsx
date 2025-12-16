@@ -19,6 +19,13 @@ import type { ProposalOutline } from '@/lib/types';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 
 interface ProposalOutlineProps {
   onOutlineConfirmed: (outline: ProposalOutline) => void;
@@ -28,30 +35,35 @@ const mockOutline: ProposalOutline = [
   {
     id: '1',
     title: '执行摘要',
+    level: 1,
     wordCount: 500,
     content: '对拟议解决方案进行高层概述，强调为创新科技有限公司带来的价值主张和关键优势。',
   },
   {
     id: '2',
     title: '需求理解',
+    level: 1,
     wordCount: 800,
     content: '展示对公司网站改版项目的目标、挑战和成功标准的透彻理解。',
   },
   {
     id: '3',
     title: '拟议技术方案',
+    level: 1,
     wordCount: 2500,
     content: '详细说明技术方法，包括平台选择（例如，Vercel上的Next.js）、架构、关键功能和集成点。',
   },
   {
     id: '4',
     title: '项目时间表和里程碑',
+    level: 1,
     wordCount: 600,
     content: '一份详细的项目计划，包括阶段、关键可交付成果以及从启动到上线的实际时间表。',
   },
   {
     id: '5',
     title: '团队与公司简介',
+    level: 1,
     wordCount: 700,
     content: '介绍项目团队、他们的专业知识以及公司在交付类似项目方面的相关经验。',
   },
@@ -71,13 +83,17 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
   const handleWordCountChange = (id: string, newWordCount: number) => {
     setOutline(outline.map(ch => ch.id === id ? { ...ch, wordCount: newWordCount } : ch));
   }
+  
+  const handleLevelChange = (id: string, newLevel: string) => {
+    setOutline(outline.map(ch => ch.id === id ? { ...ch, level: parseInt(newLevel, 10) } : ch));
+  }
 
   return (
     <Card className="w-full max-w-4xl mx-auto">
       <CardHeader>
         <CardTitle>定制方案大纲</CardTitle>
         <CardDescription>
-          审查并调整AI建议的方案大纲。您可以编辑每个部分的标题、描述并设置目标字数。
+          审查并调整AI建议的方案大纲。您可以编辑每个部分的标题、描述、标题级别并设置目标字数。
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -95,7 +111,7 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
                   {chapter.wordCount} 字
                 </span>
               </AccordionTrigger>
-              <AccordionContent className="space-y-4 pt-2">
+              <AccordionContent className="space-y-4 pt-2 px-2">
                 <div className='space-y-2'>
                   <Label htmlFor={`content-${chapter.id}`}>章节描述</Label>
                   <Textarea
@@ -106,15 +122,33 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
                     className="text-base"
                   />
                 </div>
-                <div className='space-y-2'>
-                  <Label htmlFor={`wordcount-${chapter.id}`}>目标字数</Label>
-                  <Input
-                    id={`wordcount-${chapter.id}`}
-                    type="number"
-                    value={chapter.wordCount}
-                    onChange={(e) => handleWordCountChange(chapter.id, parseInt(e.target.value, 10))}
-                    className="w-40"
-                  />
+                <div className="grid grid-cols-2 gap-4">
+                  <div className='space-y-2'>
+                    <Label htmlFor={`level-${chapter.id}`}>标题级别</Label>
+                    <Select 
+                      value={String(chapter.level)} 
+                      onValueChange={(value) => handleLevelChange(chapter.id, value)}
+                    >
+                      <SelectTrigger id={`level-${chapter.id}`}>
+                        <SelectValue placeholder="选择级别" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="1">一级标题</SelectItem>
+                        <SelectItem value="2">二级标题</SelectItem>
+                        <SelectItem value="3">三级标题</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className='space-y-2'>
+                    <Label htmlFor={`wordcount-${chapter.id}`}>目标字数</Label>
+                    <Input
+                      id={`wordcount-${chapter.id}`}
+                      type="number"
+                      value={chapter.wordCount}
+                      onChange={(e) => handleWordCountChange(chapter.id, parseInt(e.target.value, 10))}
+                      className="w-full"
+                    />
+                  </div>
                 </div>
               </AccordionContent>
             </AccordionItem>
