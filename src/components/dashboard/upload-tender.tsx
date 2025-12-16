@@ -5,7 +5,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -67,6 +66,8 @@ export function UploadTender({ onAnalysisComplete }: UploadTenderProps) {
       const tenderDocumentDataUri = await fileToDataUri(file);
       const details = await extractProjectDetails({ tenderDocumentDataUri });
       setAnalysisResult(details);
+      // Automatically proceed to the next step on success
+      onAnalysisComplete(details); 
     } catch (error) {
       console.error("Analysis failed:", error);
       toast({
@@ -118,59 +119,14 @@ export function UploadTender({ onAnalysisComplete }: UploadTenderProps) {
           )}
         </div>
 
-        {isAnalyzing && (
+        {(isAnalyzing || analysisResult) && (
           <div className="flex items-center justify-center p-8 space-x-2 text-muted-foreground">
             <Loader2 className="h-6 w-6 animate-spin" />
-            <p>正在用AI分析文件...</p>
+            <p>正在用AI分析文件，请稍候...</p>
           </div>
         )}
 
-        {analysisResult && (
-          <Alert variant="default" className="bg-secondary">
-            <CheckCircle2 className="h-4 w-4 text-primary" />
-            <AlertTitle>分析完成!</AlertTitle>
-            <AlertDescription>
-              在继续之前，请检查提取的信息。
-            </AlertDescription>
-            <div className="mt-4 space-y-3 text-sm">
-              <div className="flex items-start">
-                <FileText className="mr-3 mt-1 h-4 w-4 flex-shrink-0" />
-                <div>
-                  <span className="font-semibold">项目名称:</span>{' '}
-                  {analysisResult.projectName}
-                </div>
-              </div>
-              <div className="flex items-start">
-                <Building className="mr-3 mt-1 h-4 w-4 flex-shrink-0" />
-                <div>
-                  <span className="font-semibold">客户名称:</span>{' '}
-                  {analysisResult.clientName}
-                </div>
-              </div>
-              <div className="flex items-start">
-                <Calendar className="mr-3 mt-1 h-4 w-4 flex-shrink-0" />
-                <div>
-                  <span className="font-semibold">重要日期:</span>
-                  <ul className="list-disc pl-5">
-                    {analysisResult.importantDates.map((date, i) => (
-                      <li key={i}>{date}</li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </Alert>
-        )}
       </CardContent>
-      <CardFooter>
-        <Button
-          onClick={() => analysisResult && onAnalysisComplete(analysisResult)}
-          disabled={!analysisResult}
-          className="ml-auto bg-accent hover:bg-accent/90 text-accent-foreground"
-        >
-          下一步: 定制大纲
-        </Button>
-      </CardFooter>
     </Card>
   );
 }

@@ -10,7 +10,7 @@ import { RefineContent } from '@/components/dashboard/refine-content';
 import { FinalDelivery } from '@/components/dashboard/final-delivery';
 import type { ProjectDetails, ProposalOutline as ProposalOutlineType, ProposalChapter } from '@/lib/types';
 import { useToast } from '@/hooks/use-toast';
-import { CheckCircle } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 
 export default function BiddingGeniusDashboard() {
   const [currentStep, setCurrentStep] = useState(1);
@@ -22,9 +22,9 @@ export default function BiddingGeniusDashboard() {
     setProjectDetails(details);
     setCurrentStep(2);
     toast({
-      title: "Analysis Complete",
-      description: "Project details have been extracted.",
-      action: <CheckCircle className="text-green-500" />,
+      title: "分析完成",
+      description: "已成功提取项目详情，进入下一步。",
+      action: <CheckCircle2 className="text-green-500" />,
     });
   };
 
@@ -32,18 +32,18 @@ export default function BiddingGeniusDashboard() {
     setProposalOutline(outline);
     setCurrentStep(3);
     toast({
-      title: "Outline Confirmed",
-      description: "Ready to generate proposal drafts.",
-      action: <CheckCircle className="text-green-500" />,
+      title: "大纲已确认",
+      description: "准备生成方案草案。",
+      action: <CheckCircle2 className="text-green-500" />,
     });
   };
 
   const handlePaymentComplete = () => {
     setCurrentStep(4);
      toast({
-      title: "Deposit Paid",
-      description: "You can now refine your proposal content.",
-      action: <CheckCircle className="text-green-500" />,
+      title: "保证金已支付",
+      description: "您现在可以优化您的方案内容。",
+      action: <CheckCircle2 className="text-green-500" />,
     });
   };
 
@@ -51,9 +51,9 @@ export default function BiddingGeniusDashboard() {
     // Here you would save the final content
     setCurrentStep(5);
     toast({
-      title: "Proposal Finalized",
-      description: "Your documents are ready for download.",
-      action: <CheckCircle className="text-green-500" />,
+      title: "方案已定稿",
+      description: "您的文件已可供下载。",
+      action: <CheckCircle2 className="text-green-500" />,
     });
   };
 
