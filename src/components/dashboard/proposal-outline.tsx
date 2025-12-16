@@ -15,7 +15,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-import type { ProposalOutline, StyleSettings as StyleSettingsType, PrincipleTemplate } from '@/lib/types';
+import type { ProposalOutline as ProposalOutlineType, StyleSettings as StyleSettingsType, PrincipleTemplate } from '@/lib/types';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
@@ -38,10 +38,10 @@ import { useToast } from '@/hooks/use-toast';
 
 
 interface ProposalOutlineProps {
-  onOutlineConfirmed: (outline: ProposalOutline) => void;
+  onOutlineGenerated: (outline: ProposalOutlineType) => void;
 }
 
-const mockOutline: ProposalOutline = [
+const mockOutline: ProposalOutlineType = [
   {
     id: '1',
     title: '执行摘要',
@@ -104,8 +104,8 @@ const defaultPrincipleTemplates: PrincipleTemplate[] = [
     { id: 'security', title: '安全可靠型', content: '安全与可靠是本次方案的基石。我们将详细说明方案的系统稳定性、数据安全保障措施、风险控制体系和应急预案。向客户证明，选择我们就是选择了安心和稳定，确保其业务的连续性和数据的绝对安全。' },
 ];
 
-export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
-  const [outline, setOutline] = useState<ProposalOutline>(mockOutline);
+export function ProposalOutline({ onOutlineGenerated }: ProposalOutlineProps) {
+  const [outline, setOutline] = useState<ProposalOutlineType>(mockOutline);
   const [totalWords, setTotalWords] = useState(initialTotalWords);
   const [styleSettings, setStyleSettings] = useState<StyleSettingsType>(defaultStyles);
   const [principleTemplates, setPrincipleTemplates] = useState<PrincipleTemplate[]>([]);
@@ -113,7 +113,7 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
   
   // State for AI refinement dialog
   const [isRefineDialogOpen, setIsRefineDialogOpen] = useState(false);
-  const [refiningChapter, setRefiningChapter] = useState<ProposalOutline[number] | null>(null);
+  const [refiningChapter, setRefiningChapter] = useState<ProposalOutlineType[number] | null>(null);
   const [refineInstruction, setRefineInstruction] = useState('');
   const [isRefining, setIsRefining] = useState(false);
   const [refinedContent, setRefinedContent] = useState('');
@@ -219,7 +219,7 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
     setOutline(outline.filter(ch => ch.id !== id));
   };
   
-  const handleOpenRefineDialog = (chapter: ProposalOutline[number]) => {
+  const handleOpenRefineDialog = (chapter: ProposalOutlineType[number]) => {
     setRefiningChapter(chapter);
     setRefinedContent('');
     setRefineInstruction('');
@@ -442,10 +442,10 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
                 </SheetContent>
             </Sheet>
             <Button
-              onClick={() => onOutlineConfirmed(outline)}
+              onClick={() => onOutlineGenerated(outline)}
               className="bg-accent hover:bg-accent/90 text-accent-foreground"
             >
-              确认并生成
+              生成方案
             </Button>
         </div>
       </CardFooter>

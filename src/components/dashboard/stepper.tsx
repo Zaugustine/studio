@@ -1,5 +1,6 @@
+'use client';
+
 import { cn } from '@/lib/utils';
-import { Check } from 'lucide-react';
 
 interface StepperProps {
   currentStep: number;
@@ -8,6 +9,7 @@ interface StepperProps {
 const steps = [
   '上传标书',
   '定制大纲',
+  '确认方案',
   '生成并支付',
   '优化内容',
   '定稿并下载',

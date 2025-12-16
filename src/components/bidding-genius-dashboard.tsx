@@ -5,6 +5,7 @@ import { AppLayout } from '@/components/layout/app-layout';
 import { Stepper } from '@/components/dashboard/stepper';
 import { UploadTender } from '@/components/dashboard/upload-tender';
 import { ProposalOutline } from '@/components/dashboard/proposal-outline';
+import { ConfirmProposal } from '@/components/dashboard/confirm-proposal';
 import { ProposalGeneration } from '@/components/dashboard/proposal-generation';
 import { RefineContent } from '@/components/dashboard/refine-content';
 import { FinalDelivery } from '@/components/dashboard/final-delivery';
@@ -28,18 +29,28 @@ export default function BiddingGeniusDashboard() {
     });
   };
 
-  const handleOutlineConfirmed = (outline: ProposalOutlineType) => {
+  const handleOutlineGenerated = (outline: ProposalOutlineType) => {
     setProposalOutline(outline);
     setCurrentStep(3);
+    toast({
+      title: "大纲已生成",
+      description: "请确认方案大纲，以进行下一步。",
+      action: <CheckCircle2 className="text-green-500" />,
+    });
+  };
+
+  const handleOutlineConfirmed = (outline: ProposalOutlineType) => {
+    setProposalOutline(outline);
+    setCurrentStep(4);
     toast({
       title: "大纲已确认",
       description: "准备生成方案草案。",
       action: <CheckCircle2 className="text-green-500" />,
     });
-  };
+  }
 
   const handlePaymentComplete = () => {
-    setCurrentStep(4);
+    setCurrentStep(5);
      toast({
       title: "保证金已支付",
       description: "您现在可以优化您的方案内容。",
@@ -49,7 +60,7 @@ export default function BiddingGeniusDashboard() {
 
   const handleFinalize = (finalContent: ProposalChapter[]) => {
     // Here you would save the final content
-    setCurrentStep(5);
+    setCurrentStep(6);
     toast({
       title: "方案已定稿",
       description: "您的文件已可供下载。",
@@ -68,17 +79,24 @@ export default function BiddingGeniusDashboard() {
       case 1:
         return <UploadTender onAnalysisComplete={handleAnalysisComplete} />;
       case 2:
-        return <ProposalOutline onOutlineConfirmed={handleOutlineConfirmed} />;
+        return <ProposalOutline onOutlineGenerated={handleOutlineGenerated} />;
       case 3:
-        return <ProposalGeneration onPaymentComplete={handlePaymentComplete} />;
+        if (!proposalOutline) {
+          // Fallback if outline is not set for some reason
+          setCurrentStep(2);
+          return null;
+        }
+        return <ConfirmProposal initialOutline={proposalOutline} onOutlineConfirmed={handleOutlineConfirmed} />;
       case 4:
+        return <ProposalGeneration onPaymentComplete={handlePaymentComplete} />;
+      case 5:
         if (!proposalOutline) {
           // Fallback if outline is not set for some reason
           setCurrentStep(2);
           return null;
         }
         return <RefineContent initialOutline={proposalOutline} onFinalize={handleFinalize} />;
-      case 5:
+      case 6:
         return <FinalDelivery onReset={handleReset} />;
       default:
         return <UploadTender onAnalysisComplete={handleAnalysisComplete} />;
