@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -69,8 +69,24 @@ const mockOutline: ProposalOutline = [
   },
 ];
 
+const WORDS_PER_PAGE = 500;
+const initialTotalWords = mockOutline.reduce((sum, ch) => sum + ch.wordCount, 0);
+
 export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
-  const [outline, setOutline] = useState<ProposalOutline>(mockOutline);
+  const [outline, setOutline] = useState<ProposalOutline>(
+    mockOutline.map(ch => ({ ...ch, weight: ch.wordCount / initialTotalWords }))
+  );
+  const [targetPageCount, setTargetPageCount] = useState(Math.round(initialTotalWords / WORDS_PER_PAGE));
+
+  useEffect(() => {
+    const totalWords = targetPageCount * WORDS_PER_PAGE;
+    setOutline(prevOutline => 
+      prevOutline.map(ch => ({
+        ...ch,
+        wordCount: Math.round(totalWords * (ch.weight || 1 / prevOutline.length))
+      }))
+    );
+  }, [targetPageCount]);
 
   const handleTitleChange = (id: string, newTitle: string) => {
     setOutline(outline.map(ch => ch.id === id ? { ...ch, title: newTitle } : ch));
@@ -81,20 +97,55 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
   }
   
   const handleWordCountChange = (id: string, newWordCount: number) => {
-    setOutline(outline.map(ch => ch.id === id ? { ...ch, wordCount: newWordCount } : ch));
+    const oldTotal = outline.reduce((sum, ch) => sum + ch.wordCount, 0);
+    const changedChapter = outline.find(ch => ch.id === id);
+    if (!changedChapter) return;
+
+    const oldWordCount = changedChapter.wordCount;
+    const diff = newWordCount - oldWordCount;
+
+    setOutline(prevOutline => {
+      const newTotal = oldTotal + diff;
+      setTargetPageCount(Math.round(newTotal / WORDS_PER_PAGE));
+      
+      return prevOutline.map(ch => {
+        if (ch.id === id) {
+          return { ...ch, wordCount: newWordCount };
+        }
+        return ch;
+      });
+    });
   }
   
   const handleLevelChange = (id: string, newLevel: string) => {
     setOutline(outline.map(ch => ch.id === id ? { ...ch, level: parseInt(newLevel, 10) } : ch));
   }
+  
+  const totalWords = outline.reduce((sum, ch) => sum + ch.wordCount, 0);
 
   return (
     <Card className="w-full max-w-4xl mx-auto">
       <CardHeader>
         <CardTitle>定制方案大纲</CardTitle>
         <CardDescription>
-          审查并调整AI建议的方案大纲。您可以编辑每个部分的标题、描述、标题级别并设置目标字数。
+          审查并调整AI建议的方案大纲。您可以设定总页数以自动分配各章节字数，或单独调整。
         </CardDescription>
+        <div className="flex items-center gap-4 pt-4">
+          <div className='space-y-2 w-40'>
+            <Label htmlFor="target-pages">目标总页数 (约)</Label>
+            <Input
+              id="target-pages"
+              type="number"
+              value={targetPageCount}
+              onChange={(e) => setTargetPageCount(parseInt(e.target.value, 10) || 0)}
+              className="w-full"
+            />
+          </div>
+          <div className="text-sm text-muted-foreground pt-7">
+            <p>总字数: {totalWords} 字</p>
+            <p>基于每页 {WORDS_PER_PAGE} 字估算</p>
+          </div>
+        </div>
       </CardHeader>
       <CardContent>
         <Accordion type="single" collapsible className="w-full" defaultValue="1">
@@ -105,7 +156,7 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
                     value={chapter.title} 
                     onChange={(e) => handleTitleChange(chapter.id, e.target.value)}
                     className="text-lg font-medium border-none focus-visible:ring-1 focus-visible:ring-ring bg-transparent"
-                    onClick={(e) => e.stopPropagation()} // 防止点击输入框时折叠/展开
+                    onClick={(e) => e.stopPropagation()}
                   />
                 <span className="text-sm font-normal text-muted-foreground ml-auto pr-2 whitespace-nowrap">
                   {chapter.wordCount} 字
