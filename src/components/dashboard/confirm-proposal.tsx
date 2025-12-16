@@ -23,10 +23,12 @@ import {
 } from '@/components/ui/accordion';
 import type { ProposalOutline as ProposalOutlineType } from '@/lib/types';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { ArrowLeft } from 'lucide-react';
 
 interface ConfirmProposalProps {
   initialOutline: ProposalOutlineType;
   onOutlineConfirmed: (outline: ProposalOutlineType) => void;
+  onGoBack: () => void;
 }
 
 // Function to generate variations of the outline
@@ -57,7 +59,7 @@ const generateOutlineVariations = (baseOutline: ProposalOutlineType): ProposalOu
 };
 
 
-export function ConfirmProposal({ initialOutline, onOutlineConfirmed }: ConfirmProposalProps) {
+export function ConfirmProposal({ initialOutline, onOutlineConfirmed, onGoBack }: ConfirmProposalProps) {
   const [outlineVariations] = useState(() => generateOutlineVariations(initialOutline));
   const [selectedTabIndex, setSelectedTabIndex] = useState(0);
 
@@ -109,10 +111,14 @@ export function ConfirmProposal({ initialOutline, onOutlineConfirmed }: ConfirmP
           ))}
         </Tabs>
       </CardContent>
-      <CardFooter>
+      <CardFooter className='justify-between'>
+        <Button onClick={onGoBack} variant="outline">
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          返回修改
+        </Button>
         <Button
           onClick={handleConfirm}
-          className="ml-auto bg-accent hover:bg-accent/90 text-accent-foreground"
+          className="bg-accent hover:bg-accent/90 text-accent-foreground"
         >
           确认方案并进入下一步
         </Button>

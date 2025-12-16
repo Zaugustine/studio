@@ -73,6 +73,10 @@ export default function BiddingGeniusDashboard() {
     setProjectDetails(null);
     setProposalOutline(null);
   };
+  
+  const handleGoBackToOutline = () => {
+    setCurrentStep(2);
+  }
 
   const renderStep = () => {
     switch (currentStep) {
@@ -86,7 +90,11 @@ export default function BiddingGeniusDashboard() {
           setCurrentStep(2);
           return null;
         }
-        return <ConfirmProposal initialOutline={proposalOutline} onOutlineConfirmed={handleOutlineConfirmed} />;
+        return <ConfirmProposal 
+                  initialOutline={proposalOutline} 
+                  onOutlineConfirmed={handleOutlineConfirmed}
+                  onGoBack={handleGoBackToOutline} 
+                />;
       case 4:
         return <ProposalGeneration onPaymentComplete={handlePaymentComplete} />;
       case 5:
