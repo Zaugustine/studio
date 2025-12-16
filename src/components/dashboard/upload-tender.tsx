@@ -50,9 +50,9 @@ export function UploadTender({ onAnalysisComplete }: UploadTenderProps) {
 
     // Mocked response from `extractProjectDetails` AI flow
     const mockDetails: ProjectDetails = {
-      projectName: 'Corporate Website Revamp',
-      clientName: 'Innovate Inc.',
-      importantDates: ['Submission Deadline: 2024-08-15', 'Q&A Period Ends: 2024-08-01'],
+      projectName: '企业网站改版',
+      clientName: '创新有限公司',
+      importantDates: ['提交截止日期: 2024-08-15', '问答期结束: 2024-08-01'],
     };
 
     setAnalysisResult(mockDetails);
@@ -62,14 +62,14 @@ export function UploadTender({ onAnalysisComplete }: UploadTenderProps) {
   return (
     <Card className="w-full max-w-3xl mx-auto">
       <CardHeader>
-        <CardTitle>Upload Tender Document</CardTitle>
+        <CardTitle>上传标书文件</CardTitle>
         <CardDescription>
-          Upload your tender document to automatically extract key project details.
+          上传您的标书文件以自动提取关键项目细节。
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="space-y-2">
-          <Label htmlFor="tender-file">Tender Document (.pdf, .docx)</Label>
+          <Label htmlFor="tender-file">标书文件 (.pdf, .docx)</Label>
           <div className="flex gap-2">
             <Input
               id="tender-file"
@@ -88,12 +88,12 @@ export function UploadTender({ onAnalysisComplete }: UploadTenderProps) {
               ) : (
                 <FileUp />
               )}
-              <span className="ml-2 hidden sm:inline">Analyze</span>
+              <span className="ml-2 hidden sm:inline">分析</span>
             </Button>
           </div>
           {fileName && !isAnalyzing && !analysisResult && (
             <p className="text-sm text-muted-foreground mt-2">
-              Ready to analyze: {fileName}
+              准备分析: {fileName}
             </p>
           )}
         </div>
@@ -101,36 +101,36 @@ export function UploadTender({ onAnalysisComplete }: UploadTenderProps) {
         {isAnalyzing && (
           <div className="flex items-center justify-center p-8 space-x-2 text-muted-foreground">
             <Loader2 className="h-6 w-6 animate-spin" />
-            <p>Analyzing document with AI...</p>
+            <p>正在用AI分析文件...</p>
           </div>
         )}
 
         {analysisResult && (
           <Alert variant="default" className="bg-secondary">
             <CheckCircle2 className="h-4 w-4 text-primary" />
-            <AlertTitle>Analysis Complete!</AlertTitle>
+            <AlertTitle>分析完成!</AlertTitle>
             <AlertDescription>
-              Please review the extracted information before proceeding.
+              在继续之前，请检查提取的信息。
             </AlertDescription>
             <div className="mt-4 space-y-3 text-sm">
               <div className="flex items-start">
                 <FileText className="mr-3 mt-1 h-4 w-4 flex-shrink-0" />
                 <div>
-                  <span className="font-semibold">Project Name:</span>{' '}
+                  <span className="font-semibold">项目名称:</span>{' '}
                   {analysisResult.projectName}
                 </div>
               </div>
               <div className="flex items-start">
                 <Building className="mr-3 mt-1 h-4 w-4 flex-shrink-0" />
                 <div>
-                  <span className="font-semibold">Client Name:</span>{' '}
+                  <span className="font-semibold">客户名称:</span>{' '}
                   {analysisResult.clientName}
                 </div>
               </div>
               <div className="flex items-start">
                 <Calendar className="mr-3 mt-1 h-4 w-4 flex-shrink-0" />
                 <div>
-                  <span className="font-semibold">Important Dates:</span>
+                  <span className="font-semibold">重要日期:</span>
                   <ul className="list-disc pl-5">
                     {analysisResult.importantDates.map((date, i) => (
                       <li key={i}>{date}</li>
@@ -148,7 +148,7 @@ export function UploadTender({ onAnalysisComplete }: UploadTenderProps) {
           disabled={!analysisResult}
           className="ml-auto bg-accent hover:bg-accent/90 text-accent-foreground"
         >
-          Next: Customize Outline
+          下一步: 定制大纲
         </Button>
       </CardFooter>
     </Card>
