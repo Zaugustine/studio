@@ -142,25 +142,10 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
   return (
     <Card className="w-full max-w-4xl mx-auto">
       <CardHeader>
-        <div className="flex justify-between items-start">
-            <div>
-                <CardTitle>定制方案大纲</CardTitle>
-                <CardDescription>
-                审查并调整AI建议的方案大纲。您可以设定总页数以自动分配各章节字数，或单独调整。
-                </CardDescription>
-            </div>
-            <Sheet>
-                <SheetTrigger asChild>
-                    <Button variant="outline" size="icon">
-                        <Settings className="h-4 w-4" />
-                        <span className="sr-only">样式设置</span>
-                    </Button>
-                </SheetTrigger>
-                <SheetContent className="w-full max-w-md sm:max-w-lg">
-                   <StyleSettings settings={styleSettings} onSettingsChange={setStyleSettings} />
-                </SheetContent>
-            </Sheet>
-        </div>
+        <CardTitle>定制方案大纲</CardTitle>
+        <CardDescription>
+        审查并调整AI建议的方案大纲。您可以设定总页数以自动分配各章节字数，或单独调整。
+        </CardDescription>
         <div className="flex items-center gap-4 pt-4">
           <div className='space-y-2 w-40'>
             <Label htmlFor="target-pages">目标总页数 (约)</Label>
@@ -239,10 +224,21 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
           ))}
         </Accordion>
       </CardContent>
-      <CardFooter>
+      <CardFooter className="flex justify-end gap-2">
+        <Sheet>
+            <SheetTrigger asChild>
+                <Button variant="outline">
+                    <Settings className="h-4 w-4" />
+                    <span className="ml-2">样式设置</span>
+                </Button>
+            </SheetTrigger>
+            <SheetContent className="w-full max-w-md sm:max-w-lg">
+               <StyleSettings settings={styleSettings} onSettingsChange={setStyleSettings} />
+            </SheetContent>
+        </Sheet>
         <Button
           onClick={() => onOutlineConfirmed(outline)}
-          className="ml-auto bg-accent hover:bg-accent/90 text-accent-foreground"
+          className="bg-accent hover:bg-accent/90 text-accent-foreground"
         >
           确认并生成
         </Button>
