@@ -92,7 +92,7 @@ const defaultStyles: StyleSettingsType = {
     '4': { font: '宋体', size: 12, numbering: '(1), (2), (3)...' },
     '5': { font: '宋体', size: 12, numbering: 'a, b, c...' },
   },
-  body: { font: '宋体', size: 12 },
+  body: { font: '宋体', size: 12, linesPerPage: 30 },
 };
 
 const principleTemplates = {

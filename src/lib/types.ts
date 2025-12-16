@@ -27,5 +27,6 @@ export type StyleSettings = {
   body: {
     font: string;
     size: number;
+    linesPerPage: number;
   };
 };

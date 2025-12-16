@@ -41,7 +41,7 @@ export function StyleSettings({ settings, onSettingsChange }: StyleSettingsProps
     onSettingsChange(newSettings);
   };
 
-  const handleBodyChange = (key: 'font' | 'size', value: string | number) => {
+  const handleBodyChange = (key: 'font' | 'size' | 'linesPerPage', value: string | number) => {
     const newSettings = { ...settings, body: { ...settings.body, [key]: value } };
     onSettingsChange(newSettings);
   };
@@ -56,7 +56,46 @@ export function StyleSettings({ settings, onSettingsChange }: StyleSettingsProps
       </SheetHeader>
       <ScrollArea className="flex-1 my-4 pr-6">
         <div className="space-y-6">
-          <Accordion type="multiple" defaultValue={['level-1', 'body']} className="w-full">
+          <Accordion type="multiple" defaultValue={['body', 'level-1']} className="w-full">
+             <AccordionItem value="body">
+              <AccordionTrigger>正文</AccordionTrigger>
+              <AccordionContent className="space-y-4">
+                 <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="font-body">字体</Label>
+                      <Select
+                        value={settings.body.font}
+                        onValueChange={(value) => handleBodyChange('font', value)}
+                      >
+                        <SelectTrigger id="font-body">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {fonts.map(font => <SelectItem key={font} value={font}>{font}</SelectItem>)}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="size-body">字号 (pt)</Label>
+                      <Input
+                        id="size-body"
+                        type="number"
+                        value={settings.body.size}
+                        onChange={(e) => handleBodyChange('size', parseInt(e.target.value, 10))}
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                      <Label htmlFor="lines-per-page">每页行数</Label>
+                      <Input
+                        id="lines-per-page"
+                        type="number"
+                        value={settings.body.linesPerPage}
+                        onChange={(e) => handleBodyChange('linesPerPage', parseInt(e.target.value, 10))}
+                      />
+                    </div>
+              </AccordionContent>
+            </AccordionItem>
             {Object.entries(settings.levels).map(([level, config]) => (
               <AccordionItem value={`level-${level}`} key={level}>
                 <AccordionTrigger>第 {level} 级标题</AccordionTrigger>
@@ -103,36 +142,6 @@ export function StyleSettings({ settings, onSettingsChange }: StyleSettingsProps
                 </AccordionContent>
               </AccordionItem>
             ))}
-            <AccordionItem value="body">
-              <AccordionTrigger>正文</AccordionTrigger>
-              <AccordionContent className="space-y-4">
-                 <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="font-body">字体</Label>
-                      <Select
-                        value={settings.body.font}
-                        onValueChange={(value) => handleBodyChange('font', value)}
-                      >
-                        <SelectTrigger id="font-body">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {fonts.map(font => <SelectItem key={font} value={font}>{font}</SelectItem>)}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="size-body">字号 (pt)</Label>
-                      <Input
-                        id="size-body"
-                        type="number"
-                        value={settings.body.size}
-                        onChange={(e) => handleBodyChange('size', parseInt(e.target.value, 10))}
-                      />
-                    </div>
-                  </div>
-              </AccordionContent>
-            </AccordionItem>
           </Accordion>
         </div>
       </ScrollArea>
