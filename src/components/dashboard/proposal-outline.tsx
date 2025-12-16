@@ -60,6 +60,10 @@ const mockOutline: ProposalOutline = [
 export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
   const [outline, setOutline] = useState<ProposalOutline>(mockOutline);
 
+  const handleTitleChange = (id: string, newTitle: string) => {
+    setOutline(outline.map(ch => ch.id === id ? { ...ch, title: newTitle } : ch));
+  }
+
   const handleContentChange = (id: string, newContent: string) => {
     setOutline(outline.map(ch => ch.id === id ? { ...ch, content: newContent } : ch));
   }
@@ -73,20 +77,25 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
       <CardHeader>
         <CardTitle>定制方案大纲</CardTitle>
         <CardDescription>
-          审查并调整AI建议的方案大纲。您可以编辑每个部分的描述并设置目标字数。
+          审查并调整AI建议的方案大纲。您可以编辑每个部分的标题、描述并设置目标字数。
         </CardDescription>
       </CardHeader>
       <CardContent>
         <Accordion type="single" collapsible className="w-full" defaultValue="1">
           {outline.map((chapter) => (
             <AccordionItem value={chapter.id} key={chapter.id}>
-              <AccordionTrigger className='text-lg'>
-                {chapter.title}
-                <span className="text-sm font-normal text-muted-foreground ml-auto pr-4">
+              <AccordionTrigger className='text-lg hover:no-underline [&[data-state=open]]:bg-muted/50 rounded-sm px-2'>
+                 <Input 
+                    value={chapter.title} 
+                    onChange={(e) => handleTitleChange(chapter.id, e.target.value)}
+                    className="text-lg font-medium border-none focus-visible:ring-1 focus-visible:ring-ring bg-transparent"
+                    onClick={(e) => e.stopPropagation()} // 防止点击输入框时折叠/展开
+                  />
+                <span className="text-sm font-normal text-muted-foreground ml-auto pr-2 whitespace-nowrap">
                   {chapter.wordCount} 字
                 </span>
               </AccordionTrigger>
-              <AccordionContent className="space-y-4">
+              <AccordionContent className="space-y-4 pt-2">
                 <div className='space-y-2'>
                   <Label htmlFor={`content-${chapter.id}`}>章节描述</Label>
                   <Textarea
