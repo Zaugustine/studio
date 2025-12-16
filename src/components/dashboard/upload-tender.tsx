@@ -72,7 +72,7 @@ export function UploadTender({ onAnalysisComplete }: UploadTenderProps) {
       toast({
         variant: "destructive",
         title: "分析失败",
-        description: "无法处理您的文件。请稍后再试。",
+        description: "无法处理您的文件。请检查文件格式或稍后再试。",
       });
     } finally {
       setIsAnalyzing(false);
