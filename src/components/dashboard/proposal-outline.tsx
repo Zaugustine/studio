@@ -27,10 +27,12 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { Settings } from 'lucide-react';
+import { Settings, Trash2, PlusCircle } from 'lucide-react';
 import { StyleSettings } from './style-settings';
 import { Slider } from '@/components/ui/slider';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+
 
 interface ProposalOutlineProps {
   onOutlineConfirmed: (outline: ProposalOutline) => void;
@@ -150,6 +152,22 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
     setOutline(outline.map(ch => ch.id === id ? { ...ch, directoryDepth: parseInt(newDepth, 10) } : ch));
   }
   
+  const handleAddChapter = () => {
+    const newChapter = {
+      id: Date.now().toString(),
+      title: '新章节',
+      directoryDepth: 2,
+      wordCount: 500,
+      content: '请填写本章的描述...',
+      multiplier: 1,
+    };
+    setOutline([...outline, newChapter]);
+  };
+
+  const handleDeleteChapter = (id: string) => {
+    setOutline(outline.filter(ch => ch.id !== id));
+  };
+  
   const targetPageCount = Math.round(totalWords / WORDS_PER_PAGE);
 
   return (
@@ -213,7 +231,7 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
                         onClick={(e) => e.stopPropagation()}
                       />
                   </AccordionTrigger>
-                  <div className='flex items-center gap-2 w-64' onClick={(e) => e.stopPropagation()}>
+                  <div className='flex items-center gap-2 w-72' onClick={(e) => e.stopPropagation()}>
                       <Slider
                         value={[sliderValue]}
                         onValueChange={(value) => handleSliderChange(chapter.id, value[0])}
@@ -231,9 +249,28 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
                               <SelectItem value="10">x10</SelectItem>
                           </SelectContent>
                       </Select>
-                      <span className="text-sm font-medium text-muted-foreground whitespace-nowrap w-20 text-right">
+                      <span className="text-sm font-medium text-muted-foreground whitespace-nowrap w-24 text-right">
                         {finalPageCount} 页
                       </span>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                           <Button variant="ghost" size="icon" className='h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10'>
+                            <Trash2 className='h-4 w-4'/>
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>确定要删除此章节吗？</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              此操作无法撤销。这将永久删除章节“{chapter.title}”及其所有内容。
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>取消</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => handleDeleteChapter(chapter.id)} className="bg-destructive hover:bg-destructive/90">删除</AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
                   </div>
                 </div>
                 <AccordionContent className="space-y-4 pt-2 px-4 pb-4 border-t mt-2">
@@ -274,24 +311,30 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
           })}
         </Accordion>
       </CardContent>
-      <CardFooter className="flex justify-end gap-2">
-        <Sheet>
-            <SheetTrigger asChild>
-                <Button variant="outline">
-                    <Settings className="h-4 w-4" />
-                    <span className="ml-2">样式设置</span>
-                </Button>
-            </SheetTrigger>
-            <SheetContent className="w-full max-w-md sm:max-w-lg">
-               <StyleSettings settings={styleSettings} onSettingsChange={setStyleSettings} />
-            </SheetContent>
-        </Sheet>
-        <Button
-          onClick={() => onOutlineConfirmed(outline)}
-          className="bg-accent hover:bg-accent/90 text-accent-foreground"
-        >
-          确认并生成
+      <CardFooter className="flex justify-between gap-2">
+        <Button variant="outline" onClick={handleAddChapter}>
+          <PlusCircle className="mr-2 h-4 w-4" />
+          添加新章节
         </Button>
+        <div className="flex justify-end gap-2">
+            <Sheet>
+                <SheetTrigger asChild>
+                    <Button variant="outline">
+                        <Settings className="h-4 w-4" />
+                        <span className="ml-2">样式设置</span>
+                    </Button>
+                </SheetTrigger>
+                <SheetContent className="w-full max-w-md sm:max-w-lg">
+                   <StyleSettings settings={styleSettings} onSettingsChange={setStyleSettings} />
+                </SheetContent>
+            </Sheet>
+            <Button
+              onClick={() => onOutlineConfirmed(outline)}
+              className="bg-accent hover:bg-accent/90 text-accent-foreground"
+            >
+              确认并生成
+            </Button>
+        </div>
       </CardFooter>
     </Card>
   );
