@@ -132,16 +132,27 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
       })
     );
   };
+
+  const handlePageCountChange = (id: string, newPageCount: string) => {
+    const pages = parseInt(newPageCount, 10);
+    if (isNaN(pages) || pages < 0) return;
+
+    setOutline(prevOutline => 
+      prevOutline.map(ch => 
+        ch.id === id ? { ...ch, wordCount: pages * WORDS_PER_PAGE } : ch
+      )
+    );
+  };
   
   const handleMultiplierChange = (id: string, newMultiplier: string) => {
      setOutline(prevOutline => {
       const currentChapter = prevOutline.find(ch => ch.id === id);
       if (!currentChapter) return prevOutline;
 
-      const sliderValue = Math.round(currentChapter.wordCount / (currentChapter.multiplier * WORDS_PER_PAGE));
+      // Recalculate slider value based on current word count and NEW multiplier to keep word count consistent
       const newMult = parseInt(newMultiplier, 10);
-      const newWordCount = sliderValue * newMult * WORDS_PER_PAGE;
-
+      const newWordCount = currentChapter.wordCount; // Keep word count, slider will adjust
+      
       return prevOutline.map(ch => 
         ch.id === id ? { ...ch, multiplier: newMult, wordCount: newWordCount } : ch
       );
@@ -217,8 +228,8 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
       <CardContent>
         <Accordion type="single" collapsible className="w-full" >
           {outline.map((chapter) => {
-            const sliderValue = Math.round(chapter.wordCount / (chapter.multiplier * WORDS_PER_PAGE));
             const finalPageCount = Math.round(chapter.wordCount / WORDS_PER_PAGE);
+            const sliderValue = Math.round(finalPageCount / chapter.multiplier);
 
             return (
               <AccordionItem value={chapter.id} key={chapter.id}>
@@ -231,7 +242,7 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
                         onClick={(e) => e.stopPropagation()}
                       />
                   </AccordionTrigger>
-                  <div className='flex items-center gap-2 w-72' onClick={(e) => e.stopPropagation()}>
+                  <div className='flex items-center gap-2 w-[22rem]' onClick={(e) => e.stopPropagation()}>
                       <Slider
                         value={[sliderValue]}
                         onValueChange={(value) => handleSliderChange(chapter.id, value[0])}
@@ -249,9 +260,18 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
                               <SelectItem value="10">x10</SelectItem>
                           </SelectContent>
                       </Select>
-                      <span className="text-sm font-medium text-muted-foreground whitespace-nowrap w-24 text-right">
-                        {finalPageCount} 页
-                      </span>
+                      <div className="relative w-24">
+                        <Input
+                          type="number"
+                          value={finalPageCount}
+                          onChange={(e) => handlePageCountChange(chapter.id, e.target.value)}
+                          className="w-full pr-7 text-right"
+                        />
+                        <span className="absolute right-2 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+                          页
+                        </span>
+                      </div>
+
                       <AlertDialog>
                         <AlertDialogTrigger asChild>
                            <Button variant="ghost" size="icon" className='h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10'>
@@ -339,3 +359,5 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
     </Card>
   );
 }
+
+    
