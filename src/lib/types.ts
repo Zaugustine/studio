@@ -14,3 +14,17 @@ export type ProposalChapter = {
 };
 
 export type ProposalOutline = ProposalChapter[];
+
+export type StyleSettings = {
+  levels: {
+    [key: string]: {
+      font: string;
+      size: number;
+      numbering: string;
+    };
+  };
+  body: {
+    font: string;
+    size: number;
+  };
+};

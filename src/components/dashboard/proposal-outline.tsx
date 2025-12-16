@@ -15,7 +15,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-import type { ProposalOutline } from '@/lib/types';
+import type { ProposalOutline, StyleSettings as StyleSettingsType } from '@/lib/types';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
@@ -26,6 +26,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
+import { Settings } from 'lucide-react';
+import { StyleSettings } from './style-settings';
 
 interface ProposalOutlineProps {
   onOutlineConfirmed: (outline: ProposalOutline) => void;
@@ -72,11 +75,24 @@ const mockOutline: ProposalOutline = [
 const WORDS_PER_PAGE = 500;
 const initialTotalWords = mockOutline.reduce((sum, ch) => sum + ch.wordCount, 0);
 
+const defaultStyles: StyleSettingsType = {
+  levels: {
+    '1': { font: '黑体', size: 16, numbering: '1, 2, 3...' },
+    '2': { font: '黑体', size: 14, numbering: '1.1, 1.2, 1.3...' },
+    '3': { font: '黑体', size: 12, numbering: '1.1.1, 1.1.2...' },
+    '4': { font: '宋体', size: 12, numbering: '(1), (2), (3)...' },
+    '5': { font: '宋体', size: 12, numbering: 'a, b, c...' },
+  },
+  body: { font: '宋体', size: 12 },
+};
+
 export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
   const [outline, setOutline] = useState<ProposalOutline>(
     mockOutline.map(ch => ({ ...ch, weight: ch.wordCount / initialTotalWords }))
   );
   const [targetPageCount, setTargetPageCount] = useState(Math.round(initialTotalWords / WORDS_PER_PAGE));
+  const [styleSettings, setStyleSettings] = useState<StyleSettingsType>(defaultStyles);
+
 
   useEffect(() => {
     const totalWords = targetPageCount * WORDS_PER_PAGE;
@@ -126,10 +142,25 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
   return (
     <Card className="w-full max-w-4xl mx-auto">
       <CardHeader>
-        <CardTitle>定制方案大纲</CardTitle>
-        <CardDescription>
-          审查并调整AI建议的方案大纲。您可以设定总页数以自动分配各章节字数，或单独调整。
-        </CardDescription>
+        <div className="flex justify-between items-start">
+            <div>
+                <CardTitle>定制方案大纲</CardTitle>
+                <CardDescription>
+                审查并调整AI建议的方案大纲。您可以设定总页数以自动分配各章节字数，或单独调整。
+                </CardDescription>
+            </div>
+            <Sheet>
+                <SheetTrigger asChild>
+                    <Button variant="outline" size="icon">
+                        <Settings className="h-4 w-4" />
+                        <span className="sr-only">样式设置</span>
+                    </Button>
+                </SheetTrigger>
+                <SheetContent className="w-full max-w-md sm:max-w-lg">
+                   <StyleSettings settings={styleSettings} onSettingsChange={setStyleSettings} />
+                </SheetContent>
+            </Sheet>
+        </div>
         <div className="flex items-center gap-4 pt-4">
           <div className='space-y-2 w-40'>
             <Label htmlFor="target-pages">目标总页数 (约)</Label>
@@ -187,6 +218,8 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
                         <SelectItem value="1">一级标题</SelectItem>
                         <SelectItem value="2">二级标题</SelectItem>
                         <SelectItem value="3">三级标题</SelectItem>
+                        <SelectItem value="4">四级标题</SelectItem>
+                        <SelectItem value="5">五级标题</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
