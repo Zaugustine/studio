@@ -29,7 +29,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-2">
             <BotMessageSquare className="h-8 w-8 text-primary" />
             <h2 className="text-xl font-semibold tracking-tight">
-              Bidding Genius
+              投标天才
             </h2>
           </div>
         </SidebarHeader>
@@ -39,22 +39,22 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               <SidebarMenuButton
                 href="/"
                 isActive
-                tooltip={{ children: 'Dashboard' }}
+                tooltip={{ children: '仪表盘' }}
               >
                 <LayoutDashboard />
-                Dashboard
+                仪表盘
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton href="#" tooltip={{ children: 'Samples' }}>
+              <SidebarMenuButton href="#" tooltip={{ children: '示例' }}>
                 <FileText />
-                Samples
+                示例
               </SidebarMenuButton>
             </SidebarMenuItem>
             <SidebarMenuItem>
-              <SidebarMenuButton href="#" tooltip={{ children: 'Settings' }}>
+              <SidebarMenuButton href="#" tooltip={{ children: '设置' }}>
                 <Settings />
-                Settings
+                设置
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
@@ -64,7 +64,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <SidebarMenuItem>
               <SidebarMenuButton href="#">
                 <LifeBuoy />
-                Help & Support
+                帮助与支持
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>

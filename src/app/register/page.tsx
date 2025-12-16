@@ -18,27 +18,27 @@ export default function RegisterPage() {
         <CardHeader className="text-center">
           <div className="flex justify-center items-center gap-2 mb-4">
             <BotMessageSquare className="h-10 w-10 text-primary" />
-            <h1 className="text-3xl font-bold">Bidding Genius</h1>
+            <h1 className="text-3xl font-bold">投标天才</h1>
           </div>
-          <CardTitle className="text-2xl">Sign Up</CardTitle>
+          <CardTitle className="text-2xl">注册</CardTitle>
           <CardDescription>
-            Enter your information to create an account
+            输入您的信息以创建账户
           </CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid gap-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="grid gap-2">
-                <Label htmlFor="first-name">First name</Label>
-                <Input id="first-name" placeholder="Max" required />
+                <Label htmlFor="first-name">名</Label>
+                <Input id="first-name" placeholder="小明" required />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="last-name">Last name</Label>
-                <Input id="last-name" placeholder="Robinson" required />
+                <Label htmlFor="last-name">姓</Label>
+                <Input id="last-name" placeholder="王" required />
               </div>
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">邮箱</Label>
               <Input
                 id="email"
                 type="email"
@@ -47,17 +47,17 @@ export default function RegisterPage() {
               />
             </div>
             <div className="grid gap-2">
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">密码</Label>
               <Input id="password" type="password" />
             </div>
             <Button type="submit" className="w-full bg-primary hover:bg-primary/90" asChild>
-                <Link href="/">Create an account</Link>
+                <Link href="/">创建账户</Link>
             </Button>
           </div>
           <div className="mt-4 text-center text-sm">
-            Already have an account?{' '}
+            已经有账户了？{' '}
             <Link href="/login" className="underline">
-              Sign in
+              登录
             </Link>
           </div>
         </CardContent>

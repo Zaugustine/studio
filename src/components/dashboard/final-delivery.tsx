@@ -42,25 +42,25 @@ export function FinalDelivery({ onReset }: FinalDeliveryProps) {
   return (
     <Card className="w-full max-w-3xl mx-auto">
       <CardHeader>
-        <CardTitle>Finalize & Download</CardTitle>
+        <CardTitle>定稿并下载</CardTitle>
         <CardDescription>
-          Your proposal documents are ready. Settle the final balance to download your files.
+          您的方案文件已准备就绪。请结清尾款以下载您的文件。
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="rounded-lg border bg-secondary p-6">
-          <h3 className="text-lg font-semibold">Order Summary</h3>
+          <h3 className="text-lg font-semibold">订单摘要</h3>
           <div className="mt-4 space-y-2 text-sm">
             <div className="flex justify-between">
-              <span>Total Project Price:</span>
+              <span>项目总价:</span>
               <span>${TOTAL_PRICE.toFixed(2)}</span>
             </div>
             <div className="flex justify-between">
-              <span>Deposit Paid:</span>
+              <span>已付定金:</span>
               <span>-${DEPOSIT_PAID.toFixed(2)}</span>
             </div>
             <div className="flex justify-between border-t pt-2 font-semibold text-base">
-              <span>Final Balance Due:</span>
+              <span>应付尾款:</span>
               <span className="text-primary">${FINAL_BALANCE.toFixed(2)}</span>
             </div>
           </div>
@@ -80,7 +80,7 @@ export function FinalDelivery({ onReset }: FinalDeliveryProps) {
                 <CreditCard />
               )}
               <span className="ml-2">
-                {isPaying ? 'Processing Final Payment...' : `Pay Final Balance $${FINAL_BALANCE.toFixed(2)}`}
+                {isPaying ? '正在处理尾款支付...' : `支付尾款 $${FINAL_BALANCE.toFixed(2)}`}
               </span>
             </Button>
           </div>
@@ -88,21 +88,21 @@ export function FinalDelivery({ onReset }: FinalDeliveryProps) {
           <div className="space-y-4">
             <Alert variant="default" className="bg-green-100 dark:bg-green-900/50 border-green-300 dark:border-green-700">
               <CheckCircle2 className="h-4 w-4 text-green-600 dark:text-green-400" />
-              <AlertTitle className="text-green-800 dark:text-green-300">Payment Complete!</AlertTitle>
+              <AlertTitle className="text-green-800 dark:text-green-300">支付完成！</AlertTitle>
               <AlertDescription className="text-green-700 dark:text-green-400">
-                Thank you! You can now download your proposal documents.
+                感谢您！您现在可以下载您的方案文件了。
               </AlertDescription>
             </Alert>
             <Card>
               <CardHeader>
-                <CardTitle>Your Documents</CardTitle>
+                <CardTitle>您的文件</CardTitle>
               </CardHeader>
               <CardContent className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {Array.from({ length: 3 }).map((_, index) => (
                   <Button key={index} variant="outline" className="justify-start gap-3 h-12">
                     <Download className="text-primary" />
                     <div>
-                      <p className="font-semibold">Proposal_Draft_{index + 1}.docx</p>
+                      <p className="font-semibold">方案草稿_{index + 1}.docx</p>
                       <p className="text-xs text-muted-foreground">1.2 MB</p>
                     </div>
                   </Button>
@@ -114,16 +114,16 @@ export function FinalDelivery({ onReset }: FinalDeliveryProps) {
 
         <Alert>
           <Info className="h-4 w-4" />
-          <AlertTitle>Document Lifecycle Policy</AlertTitle>
+          <AlertTitle>文件生命周期政策</AlertTitle>
           <AlertDescription>
-            For your security and confidentiality, download access will be automatically revoked 1 month after the tender's closing date. All tender-related documents will be permanently deleted from our systems after 1 year.
+            为确保您的安全和机密，下载权限将在投标截止日期后1个月自动撤销。所有与投标相关的文件将在1年后从我们的系统中永久删除。
           </AlertDescription>
         </Alert>
       </CardContent>
       <CardFooter>
         <Button onClick={onReset} className="ml-auto" variant="secondary">
           <FileArchive className="mr-2 h-4 w-4" />
-          Start a New Project
+          开始一个新项目
         </Button>
       </CardFooter>
     </Card>

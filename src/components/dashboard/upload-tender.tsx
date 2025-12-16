@@ -5,6 +5,7 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -54,8 +55,6 @@ export function UploadTender({ onAnalysisComplete }: UploadTenderProps) {
         reader.onerror = reject;
         reader.readAsArrayBuffer(file);
       } else {
-        // For PDF, TXT, and other file types, we'll just read them as text.
-        // Note: PDF text extraction is not guaranteed to be perfect.
         reader.onload = () => {
           resolve(reader.result as string);
         };
@@ -87,9 +86,8 @@ export function UploadTender({ onAnalysisComplete }: UploadTenderProps) {
       console.error("分析失败:", error);
       
       let description = "无法处理您的文件。请检查文件格式或稍后再试。";
-      // This part is now less likely to be hit, but we keep it for robustness
       if (error.message && error.message.includes('429')) {
-        description = "AI请求过于频繁，请稍等一分钟后再试。";
+        description = "AI服务请求过于频繁，请稍等一分钟后再试。";
       }
 
       toast({

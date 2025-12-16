@@ -72,16 +72,16 @@ export function ProposalGeneration({
   return (
     <Card className="w-full max-w-2xl mx-auto">
       <CardHeader>
-        <CardTitle>Generate & Pay Deposit</CardTitle>
+        <CardTitle>生成方案并支付定金</CardTitle>
         <CardDescription>
-          Your proposals are being generated. A 50% deposit is required to proceed.
+          您的方案正在生成中。需要支付50%的定金以继续。
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-6">
         {isGenerating ? (
           <div className="space-y-2">
             <p className="text-sm text-muted-foreground">
-              Generating first drafts...
+              正在生成初稿...
             </p>
             <Progress value={progress} className="w-full" />
             <p className="text-xs text-center text-muted-foreground">{progress}%</p>
@@ -92,33 +92,33 @@ export function ProposalGeneration({
               <CheckCircle2 className="h-10 w-10 text-primary" />
               <div>
                 <h3 className="text-lg font-semibold">
-                  Drafts Generated & Ready for Refinement
+                  草稿已生成，可进行优化
                 </h3>
                 <p className="text-muted-foreground">
-                  Proceed with payment to start customizing your proposals.
+                  请继续支付以开始定制您的方案。
                 </p>
               </div>
             </div>
             
             <div className="space-y-2">
-              <Label htmlFor="draft-count">Number of unique drafts</Label>
+              <Label htmlFor="draft-count">独立草稿数量</Label>
               <Select defaultValue="3" onValueChange={handleDraftCountChange}>
                 <SelectTrigger id="draft-count" className="w-[180px]">
-                  <SelectValue placeholder="Select number of drafts" />
+                  <SelectValue placeholder="选择草稿数量" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="1">1 Draft</SelectItem>
-                  <SelectItem value="2">2 Drafts</SelectItem>
-                  <SelectItem value="3">3 Drafts</SelectItem>
+                  <SelectItem value="1">1 份草稿</SelectItem>
+                  <SelectItem value="2">2 份草稿</SelectItem>
+                  <SelectItem value="3">3 份草稿</SelectItem>
                 </SelectContent>
               </Select>
             </div>
 
             <div className="text-right">
-              <p className="text-muted-foreground">Total Price</p>
+              <p className="text-muted-foreground">总价</p>
               <p className="text-3xl font-bold">${totalPrice.toFixed(2)}</p>
               <p className="text-lg font-semibold text-primary">
-                Deposit Due: ${(totalPrice * 0.5).toFixed(2)}
+                应付定金: ${(totalPrice * 0.5).toFixed(2)}
               </p>
             </div>
           </div>
@@ -136,7 +136,7 @@ export function ProposalGeneration({
             <CreditCard />
           )}
           <span className="ml-2">
-            {isPaying ? 'Processing Payment...' : 'Pay Deposit'}
+            {isPaying ? '正在处理支付...' : '支付定金'}
           </span>
         </Button>
       </CardFooter>

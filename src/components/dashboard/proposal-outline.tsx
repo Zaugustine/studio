@@ -27,33 +27,33 @@ interface ProposalOutlineProps {
 const mockOutline: ProposalOutline = [
   {
     id: '1',
-    title: 'Executive Summary',
+    title: '执行摘要',
     wordCount: 500,
-    content: 'A high-level overview of the proposed solution, emphasizing the value proposition and key benefits for Innovate Inc.',
+    content: '对拟议解决方案进行高层概述，强调为创新科技有限公司带来的价值主张和关键优势。',
   },
   {
     id: '2',
-    title: 'Understanding of Requirements',
+    title: '需求理解',
     wordCount: 800,
-    content: 'Demonstrate a thorough understanding of the project goals, challenges, and success criteria for the Corporate Website Revamp.',
+    content: '展示对公司网站改版项目的目标、挑战和成功标准的透彻理解。',
   },
   {
     id: '3',
-    title: 'Proposed Technical Solution',
+    title: '拟议技术方案',
     wordCount: 2500,
-    content: 'Detail the technical approach, including platform choice (e.g., Next.js on Vercel), architecture, key features, and integration points.',
+    content: '详细说明技术方法，包括平台选择（例如，Vercel上的Next.js）、架构、关键功能和集成点。',
   },
   {
     id: '4',
-    title: 'Project Timeline & Milestones',
+    title: '项目时间表和里程碑',
     wordCount: 600,
-    content: 'A detailed project plan with phases, key deliverables, and a realistic timeline from kickoff to launch.',
+    content: '一份详细的项目计划，包括阶段、关键可交付成果以及从启动到上线的实际时间表。',
   },
   {
     id: '5',
-    title: 'Team & Company Profile',
+    title: '团队与公司简介',
     wordCount: 700,
-    content: 'Introduce the project team, their expertise, and relevant company experience in delivering similar projects.',
+    content: '介绍项目团队、他们的专业知识以及公司在交付类似项目方面的相关经验。',
   },
 ];
 
@@ -71,9 +71,9 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
   return (
     <Card className="w-full max-w-4xl mx-auto">
       <CardHeader>
-        <CardTitle>Customize Proposal Outline</CardTitle>
+        <CardTitle>定制方案大纲</CardTitle>
         <CardDescription>
-          Review and adjust the AI-suggested proposal outline. You can edit the description and set a target word count for each section.
+          审查并调整AI建议的方案大纲。您可以编辑每个部分的描述并设置目标字数。
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -83,12 +83,12 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
               <AccordionTrigger className='text-lg'>
                 {chapter.title}
                 <span className="text-sm font-normal text-muted-foreground ml-auto pr-4">
-                  {chapter.wordCount} words
+                  {chapter.wordCount} 字
                 </span>
               </AccordionTrigger>
               <AccordionContent className="space-y-4">
                 <div className='space-y-2'>
-                  <Label htmlFor={`content-${chapter.id}`}>Section Description</Label>
+                  <Label htmlFor={`content-${chapter.id}`}>章节描述</Label>
                   <Textarea
                     id={`content-${chapter.id}`}
                     value={chapter.content}
@@ -98,7 +98,7 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
                   />
                 </div>
                 <div className='space-y-2'>
-                  <Label htmlFor={`wordcount-${chapter.id}`}>Target Word Count</Label>
+                  <Label htmlFor={`wordcount-${chapter.id}`}>目标字数</Label>
                   <Input
                     id={`wordcount-${chapter.id}`}
                     type="number"
@@ -117,7 +117,7 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
           onClick={() => onOutlineConfirmed(outline)}
           className="ml-auto bg-accent hover:bg-accent/90 text-accent-foreground"
         >
-          Confirm & Generate
+          确认并生成
         </Button>
       </CardFooter>
     </Card>

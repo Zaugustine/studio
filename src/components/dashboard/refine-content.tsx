@@ -22,11 +22,11 @@ interface RefineContentProps {
 }
 
 const mockChaptersContent = {
-  '1': 'Our proposed solution for the Innovate Inc. website revamp focuses on creating a modern, high-performance, and scalable digital presence. We will leverage a Next.js frontend for optimal speed and SEO, coupled with a headless CMS for flexible content management...',
-  '2': 'We have thoroughly analyzed the requirements outlined in the tender document. Our approach directly addresses the need for a mobile-first design, improved user engagement, and seamless integration with existing marketing tools...',
-  '3': 'The project will be built using a modern technology stack. The frontend will be developed using Next.js and React. State management will be handled by Zustand for simplicity and performance. For the backend, we propose a headless architecture using Strapi CMS...',
-  '4': 'Our project plan is divided into four main phases: Discovery & Design, Development, Testing & QA, and Deployment & Launch. Each phase has clear deliverables and milestones, ensuring transparency and timely progress...',
-  '5': 'Our team consists of seasoned professionals with extensive experience in web development, UI/UX design, and project management. Our lead developer has over 10 years of experience with enterprise-level applications...',
+  '1': '我们为创新科技有限公司网站改版提出的解决方案，专注于创建一个现代化、高性能且可扩展的数字平台。我们将利用Next.js前端以实现最佳速度和SEO，并配合无头CMS进行灵活的内容管理...',
+  '2': '我们已透彻分析招标文件中的各项要求。我们的方法直接解决了移动优先设计、提升用户参与度以及与现有营销工具无缝集成的需求...',
+  '3': '该项目将采用现代技术栈构建。前端将使用Next.js和React开发。状态管理将由Zustand处理，以求简洁和性能。对于后端，我们建议采用使用Strapi CMS的无头架构...',
+  '4': '我们的项目计划分为四个主要阶段：探索与设计、开发、测试与质量保证、以及部署与上线。每个阶段都有明确的可交付成果和里程碑，确保透明度和及时的进展...',
+  '5': '我们的团队由经验丰富的专业人士组成，他们在Web开发、UI/UX设计和项目管理方面拥有广泛的经验。我们的首席开发人员在企业级应用方面拥有超过10年的经验...',
 };
 
 export function RefineContent({ initialOutline, onFinalize }: RefineContentProps) {
@@ -46,7 +46,7 @@ export function RefineContent({ initialOutline, onFinalize }: RefineContentProps
     // Simulate AI refinement
     await new Promise(resolve => setTimeout(resolve, 1500));
 
-    const refinedContent = `${selectedChapter.content}\n\n**AI Refinement based on: "${userInstruction}"**\nThis section has been updated to be more persuasive and to better highlight the cost-saving benefits of our approach, as requested.`;
+    const refinedContent = `${selectedChapter.content}\n\n**AI优化依据: "${userInstruction}"**\n根据您的要求，本节已更新，使其更具说服力，并更好地突出了我们方法的成本效益。`;
     
     setChapters(chapters.map(c => c.id === selectedChapterId ? { ...c, content: refinedContent } : c));
     setUserInstruction('');
@@ -57,8 +57,8 @@ export function RefineContent({ initialOutline, onFinalize }: RefineContentProps
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full max-w-7xl mx-auto">
       <Card className="lg:col-span-1 h-fit lg:sticky lg:top-24">
         <CardHeader>
-          <CardTitle>Proposal Chapters</CardTitle>
-          <CardDescription>Select a chapter to refine.</CardDescription>
+          <CardTitle>方案章节</CardTitle>
+          <CardDescription>选择一个章节进行优化。</CardDescription>
         </CardHeader>
         <CardContent>
           <ScrollArea className="h-[400px] pr-4">
@@ -76,9 +76,9 @@ export function RefineContent({ initialOutline, onFinalize }: RefineContentProps
 
       <Card className="lg:col-span-2">
         <CardHeader>
-          <CardTitle>AI Content Refinement</CardTitle>
+          <CardTitle>AI 内容优化</CardTitle>
           <CardDescription>
-            Use the chat below to give instructions to the AI for refining the selected chapter.
+            使用下面的聊天框向AI发出指令，以优化所选章节。
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -89,11 +89,11 @@ export function RefineContent({ initialOutline, onFinalize }: RefineContentProps
             </ScrollArea>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="instruction-input">Your Instructions</Label>
+            <Label htmlFor="instruction-input">您的指令</Label>
             <div className="relative">
               <Textarea
                 id="instruction-input"
-                placeholder={`e.g., "Make this section more persuasive" or "Add a paragraph about our security measures"`}
+                placeholder={`例如：“让这段内容更有说服力” 或 “增加一段关于我们安全措施的内容”`}
                 value={userInstruction}
                 onChange={(e) => setUserInstruction(e.target.value)}
                 rows={3}
@@ -105,14 +105,14 @@ export function RefineContent({ initialOutline, onFinalize }: RefineContentProps
                 className="absolute bottom-2 right-2 bg-accent hover:bg-accent/90 text-accent-foreground"
               >
                 {isRefining ? <Loader2 className="animate-spin" /> : <Sparkles />}
-                <span className="ml-2 hidden sm:inline">Refine</span>
+                <span className="ml-2 hidden sm:inline">优化</span>
               </Button>
             </div>
           </div>
         </CardContent>
         <CardFooter>
           <Button onClick={() => onFinalize(chapters)} className="ml-auto bg-primary hover:bg-primary/90">
-            Finalize Proposal
+            定稿方案
           </Button>
         </CardFooter>
       </Card>

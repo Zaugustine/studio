@@ -6,16 +6,16 @@ interface StepperProps {
 }
 
 const steps = [
-  'Upload Tender',
-  'Customize Outline',
-  'Generate & Pay',
-  'Refine Content',
-  'Finalize & Download',
+  '上传标书',
+  '定制大纲',
+  '生成并支付',
+  '优化内容',
+  '定稿并下载',
 ];
 
 export function Stepper({ currentStep }: StepperProps) {
   return (
-    <nav aria-label="Progress">
+    <nav aria-label="进度">
       <ol
         role="list"
         className="space-y-4 md:flex md:space-x-8 md:space-y-0"
@@ -47,7 +47,7 @@ export function Stepper({ currentStep }: StepperProps) {
                       : 'text-muted-foreground'
                   )}
                 >
-                  Step {stepIndex}
+                  第 {stepIndex} 步
                 </span>
                 <span className="text-sm font-medium">{stepName}</span>
               </div>

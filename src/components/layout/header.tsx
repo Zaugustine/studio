@@ -26,7 +26,7 @@ export default function Header() {
       <div className="md:hidden">
         <SidebarTrigger />
       </div>
-      <h1 className="text-xl font-semibold md:text-2xl">Dashboard</h1>
+      <h1 className="text-xl font-semibold md:text-2xl">仪表盘</h1>
       <div className="ml-auto flex items-center gap-4">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -39,26 +39,26 @@ export default function Header() {
                     data-ai-hint={userAvatar.imageHint}
                   />
                 )}
-                <AvatarFallback>BG</AvatarFallback>
+                <AvatarFallback>我</AvatarFallback>
               </Avatar>
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuLabel>My Account</DropdownMenuLabel>
+            <DropdownMenuLabel>我的账户</DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem>
               <User />
-              Profile
+              个人资料
             </DropdownMenuItem>
             <DropdownMenuItem>
               <Settings />
-              Settings
+              设置
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
               <Link href="/login">
                 <LogOut />
-                Logout
+                登出
               </Link>
             </DropdownMenuItem>
           </DropdownMenuContent>
