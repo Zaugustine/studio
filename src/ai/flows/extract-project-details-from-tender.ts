@@ -11,10 +11,10 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const ExtractProjectDetailsInputSchema = z.object({
-  tenderDocumentDataUri: z
+  tenderDocumentText: z
     .string()
     .describe(
-      'The tender document as a data URI that must include a MIME type and use Base64 encoding. Expected format: \'data:<mimetype>;base64,<encoded_data>\'.' 
+      'The text content of the tender document.' 
     ),
 });
 export type ExtractProjectDetailsInput = z.infer<
@@ -42,14 +42,14 @@ const prompt = ai.definePrompt({
   name: 'extractProjectDetailsPrompt',
   input: {schema: ExtractProjectDetailsInputSchema},
   output: {schema: ExtractProjectDetailsOutputSchema},
-  prompt: `You are an expert in analyzing tender documents. Your goal is to extract key information from the document.
+  prompt: `You are an expert in analyzing tender documents. Your goal is to extract key information from the document text.
 
   Please extract the following information from the tender document:
   - Project Name: The official name of the project.
   - Client Name: The organization or company issuing the tender.
   - Important Dates: A list of dates relevant to the tender, such as submission deadlines, contract start dates, etc.
 
-Tender Document: {{media url=tenderDocumentDataUri}}
+Tender Document Text: {{{tenderDocumentText}}}
 
 Ensure the extracted information is accurate and complete. Return the information in the JSON format.`,
 });
