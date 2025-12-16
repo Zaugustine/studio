@@ -30,18 +30,16 @@ export default function Header() {
       <div className="ml-auto flex items-center gap-4">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
-              <Avatar className="h-9 w-9">
-                {userAvatar && (
-                  <AvatarImage
-                    src={userAvatar.imageUrl}
-                    alt={userAvatar.description}
-                    data-ai-hint={userAvatar.imageHint}
-                  />
-                )}
-                <AvatarFallback>我</AvatarFallback>
-              </Avatar>
-            </button>
+            <Avatar className="h-9 w-9 cursor-pointer">
+              {userAvatar && (
+                <AvatarImage
+                  src={userAvatar.imageUrl}
+                  alt={userAvatar.description}
+                  data-ai-hint={userAvatar.imageHint}
+                />
+              )}
+              <AvatarFallback>我</AvatarFallback>
+            </Avatar>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
             <DropdownMenuLabel>我的账户</DropdownMenuLabel>
