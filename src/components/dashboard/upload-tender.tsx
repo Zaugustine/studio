@@ -21,6 +21,8 @@ import {
 } from 'lucide-react';
 import type { ProjectDetails } from '@/lib/types';
 import { Alert, AlertDescription, AlertTitle } from '../ui/alert';
+import { extractProjectDetails } from '@/ai/flows/extract-project-details-from-tender';
+import { useToast } from '@/hooks/use-toast';
 
 interface UploadTenderProps {
   onAnalysisComplete: (details: ProjectDetails) => void;
@@ -32,31 +34,48 @@ export function UploadTender({ onAnalysisComplete }: UploadTenderProps) {
     null
   );
   const [fileName, setFileName] = useState('');
+  const [file, setFile] = useState<File | null>(null);
+  const { toast } = useToast();
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files && event.target.files[0]) {
-      setFileName(event.target.files[0].name);
+      const selectedFile = event.target.files[0];
+      setFileName(selectedFile.name);
+      setFile(selectedFile);
     }
   };
 
+  const fileToDataUri = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        resolve(reader.result as string);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  };
+
   const handleAnalyze = async () => {
-    if (!fileName) return;
+    if (!file) return;
 
     setIsAnalyzing(true);
     setAnalysisResult(null);
 
-    // Simulate AI analysis delay
-    await new Promise((resolve) => setTimeout(resolve, 2000));
-
-    // Mocked response from `extractProjectDetails` AI flow
-    const mockDetails: ProjectDetails = {
-      projectName: '企业网站改版',
-      clientName: '创新有限公司',
-      importantDates: ['提交截止日期: 2024-08-15', '问答期结束: 2024-08-01'],
-    };
-
-    setAnalysisResult(mockDetails);
-    setIsAnalyzing(false);
+    try {
+      const tenderDocumentDataUri = await fileToDataUri(file);
+      const details = await extractProjectDetails({ tenderDocumentDataUri });
+      setAnalysisResult(details);
+    } catch (error) {
+      console.error("Analysis failed:", error);
+      toast({
+        variant: "destructive",
+        title: "分析失败",
+        description: "无法处理您的文件。请稍后再试。",
+      });
+    } finally {
+      setIsAnalyzing(false);
+    }
   };
 
   return (
@@ -76,7 +95,7 @@ export function UploadTender({ onAnalysisComplete }: UploadTenderProps) {
               type="file"
               onChange={handleFileChange}
               className="cursor-pointer"
-              accept=".pdf,.doc,.docx"
+              accept=".pdf,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             />
             <Button
               onClick={handleAnalyze}
