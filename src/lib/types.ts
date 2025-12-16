@@ -30,3 +30,9 @@ export type StyleSettings = {
     linesPerPage: number;
   };
 };
+
+export type PrincipleTemplate = {
+  id: string;
+  title: string;
+  content: string;
+};

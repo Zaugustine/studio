@@ -15,7 +15,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-import type { ProposalOutline, StyleSettings as StyleSettingsType } from '@/lib/types';
+import type { ProposalOutline, StyleSettings as StyleSettingsType, PrincipleTemplate } from '@/lib/types';
 import { Textarea } from '../ui/textarea';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
@@ -27,11 +27,11 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { Settings, Trash2, PlusCircle } from 'lucide-react';
+import { Settings, Trash2, PlusCircle, BookUser } from 'lucide-react';
 import { StyleSettings } from './style-settings';
 import { Slider } from '@/components/ui/slider';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { PrincipleTemplateManager } from './principle-template-manager';
 
 
 interface ProposalOutlineProps {
@@ -95,17 +95,47 @@ const defaultStyles: StyleSettingsType = {
   body: { font: '宋体', size: 12, linesPerPage: 30 },
 };
 
-const principleTemplates = {
-  tech: '整体原则：在本次方案中，我们将重点突出我方的技术优势和创新能力。强调我们如何利用前沿技术（如AI、云计算、大数据等）来为客户解决问题，并带来超越预期的价值。确保方案的专业性、前瞻性和可行性。',
-  economic: '整体原则：本次方案的核心是为客户提供最具性价比的解决方案。我们将重点阐述方案的成本效益、投资回报率（ROI）以及长期运营成本的节省。逻辑清晰地展示我们的定价优势，同时保证服务质量和项目交付。',
-  security: '整体原则：安全与可靠是本次方案的基石。我们将详细说明方案的系统稳定性、数据安全保障措施、风险控制体系和应急预案。向客户证明，选择我们就是选择了安心和稳定，确保其业务的连续性和数据的绝对安全。',
-};
+const defaultPrincipleTemplates: PrincipleTemplate[] = [
+    { id: 'tech', title: '技术领先型', content: '整体原则：在本次方案中，我们将重点突出我方的技术优势和创新能力。强调我们如何利用前沿技术（如AI、云计算、大数据等）来为客户解决问题，并带来超越预期的价值。确保方案的专业性、前瞻性和可行性。' },
+    { id: 'economic', title: '经济实用型', content: '整体原则：本次方案的核心是为客户提供最具性价比的解决方案。我们将重点阐述方案的成本效益、投资回报率（ROI）以及长期运营成本的节省。逻辑清晰地展示我们的定价优势，同时保证服务质量和项目交付。' },
+    { id: 'security', title: '安全可靠型', content: '整体原则：安全与可靠是本次方案的基石。我们将详细说明方案的系统稳定性、数据安全保障措施、风险控制体系和应急预案。向客户证明，选择我们就是选择了安心和稳定，确保其业务的连续性和数据的绝对安全。' },
+];
 
 export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
   const [outline, setOutline] = useState<ProposalOutline>(mockOutline);
   const [totalWords, setTotalWords] = useState(initialTotalWords);
   const [styleSettings, setStyleSettings] = useState<StyleSettingsType>(defaultStyles);
-  const [overallPrinciple, setOverallPrinciple] = useState(principleTemplates.tech);
+  const [principleTemplates, setPrincipleTemplates] = useState<PrincipleTemplate[]>([]);
+  const [overallPrinciple, setOverallPrinciple] = useState('');
+  const [isTemplateManagerOpen, setIsTemplateManagerOpen] = useState(false);
+
+  useEffect(() => {
+    try {
+      const storedTemplates = localStorage.getItem('principleTemplates');
+      if (storedTemplates) {
+        setPrincipleTemplates(JSON.parse(storedTemplates));
+      } else {
+        setPrincipleTemplates(defaultPrincipleTemplates);
+      }
+    } catch (error) {
+      console.error("Failed to load templates from localStorage", error);
+      setPrincipleTemplates(defaultPrincipleTemplates);
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
+        if (principleTemplates.length > 0) {
+            localStorage.setItem('principleTemplates', JSON.stringify(principleTemplates));
+        }
+    } catch (error) {
+        console.error("Failed to save templates to localStorage", error);
+    }
+    if (!overallPrinciple && principleTemplates.length > 0) {
+        setOverallPrinciple(principleTemplates[0].content);
+    }
+  }, [principleTemplates, overallPrinciple]);
+
 
   useEffect(() => {
     const newTotalWords = outline.reduce((sum, ch) => sum + ch.wordCount, 0);
@@ -191,14 +221,15 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
 
         <div className='space-y-4 pt-4'>
            <div className="space-y-2">
-            <Label htmlFor="overall-principle">内容生成总纲</Label>
-              <Tabs defaultValue="tech" className="w-full">
-                <TabsList className='grid w-full grid-cols-3'>
-                  <TabsTrigger value="tech" onClick={() => setOverallPrinciple(principleTemplates.tech)}>技术领先型</TabsTrigger>
-                  <TabsTrigger value="economic" onClick={() => setOverallPrinciple(principleTemplates.economic)}>经济实用型</TabsTrigger>
-                  <TabsTrigger value="security" onClick={() => setOverallPrinciple(principleTemplates.security)}>安全可靠型</TabsTrigger>
-                </TabsList>
-              </Tabs>
+            <div className='flex justify-between items-center'>
+              <Label htmlFor="overall-principle">内容生成总纲</Label>
+               <PrincipleTemplateManager
+                templates={principleTemplates}
+                onTemplatesChange={setPrincipleTemplates}
+                onSelectTemplate={(template) => setOverallPrinciple(template.content)}
+              />
+            </div>
+            
             <Textarea
               id="overall-principle"
               value={overallPrinciple}
@@ -229,7 +260,7 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
         <Accordion type="single" collapsible className="w-full" >
           {outline.map((chapter) => {
             const finalPageCount = Math.round(chapter.wordCount / WORDS_PER_PAGE);
-            const sliderValue = Math.round(finalPageCount / chapter.multiplier);
+            const sliderValue = chapter.multiplier > 0 ? Math.round(finalPageCount / chapter.multiplier) : 0;
 
             return (
               <AccordionItem value={chapter.id} key={chapter.id}>
@@ -359,5 +390,3 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
     </Card>
   );
 }
-
-    
