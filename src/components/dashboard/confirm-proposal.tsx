@@ -69,6 +69,12 @@ export function ConfirmProposal({ initialOutline, onOutlineConfirmed, onGoBack }
   
   const WORDS_PER_PAGE = 500;
 
+  // Helper to apply indentation based on directory depth
+  const getIndentation = (depth: number) => {
+    if (depth <= 1) return {};
+    return { paddingLeft: `${(depth - 1) * 2}rem` };
+  };
+
   return (
     <Card className="w-full max-w-4xl mx-auto">
       <CardHeader>
@@ -92,13 +98,22 @@ export function ConfirmProposal({ initialOutline, onOutlineConfirmed, onGoBack }
                     <Accordion type="multiple" defaultValue={outline.map(c => c.id)} className="w-full">
                       {outline.map((chapter) => (
                         <AccordionItem value={chapter.id} key={`${index}-${chapter.id}`}>
-                          <AccordionTrigger className='text-lg hover:no-underline'>
-                            {chapter.title}
+                          <AccordionTrigger 
+                            className='text-lg hover:no-underline'
+                            style={getIndentation(chapter.directoryDepth)}
+                          >
+                            <span className="flex items-center">
+                              {chapter.directoryDepth > 1 && <span className="mr-2 text-muted-foreground">└─</span>}
+                              {chapter.title}
+                            </span>
                             <span className="text-sm font-normal text-muted-foreground ml-auto pr-4">
                                 约 {Math.round(chapter.wordCount / WORDS_PER_PAGE)} 页
                             </span>
                           </AccordionTrigger>
-                          <AccordionContent className="space-y-4 pt-2 px-4 pb-4 border-t mt-2">
+                          <AccordionContent 
+                            className="space-y-4 pt-2 px-4 pb-4 border-t mt-2"
+                            style={getIndentation(chapter.directoryDepth)}
+                          >
                             <p className="text-muted-foreground">{chapter.content}</p>
                           </AccordionContent>
                         </AccordionItem>
