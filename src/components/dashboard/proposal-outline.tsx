@@ -30,6 +30,7 @@ import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Settings } from 'lucide-react';
 import { StyleSettings } from './style-settings';
 import { Slider } from '@/components/ui/slider';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 interface ProposalOutlineProps {
   onOutlineConfirmed: (outline: ProposalOutline) => void;
@@ -42,6 +43,7 @@ const mockOutline: ProposalOutline = [
     directoryDepth: 2,
     wordCount: 500,
     content: '对拟议解决方案进行高层概述，强调为创新科技有限公司带来的价值主张和关键优势。',
+    multiplier: 1,
   },
   {
     id: '2',
@@ -49,6 +51,7 @@ const mockOutline: ProposalOutline = [
     directoryDepth: 3,
     wordCount: 800,
     content: '展示对公司网站改版项目的目标、挑战和成功标准的透彻理解。',
+    multiplier: 1,
   },
   {
     id: '3',
@@ -56,6 +59,7 @@ const mockOutline: ProposalOutline = [
     directoryDepth: 4,
     wordCount: 2500,
     content: '详细说明技术方法，包括平台选择（例如，Vercel上的Next.js）、架构、关键功能和集成点。',
+    multiplier: 1,
   },
   {
     id: '4',
@@ -63,6 +67,7 @@ const mockOutline: ProposalOutline = [
     directoryDepth: 2,
     wordCount: 600,
     content: '一份详细的项目计划，包括阶段、关键可交付成果以及从启动到上线的实际时间表。',
+    multiplier: 1,
   },
   {
     id: '5',
@@ -70,6 +75,7 @@ const mockOutline: ProposalOutline = [
     directoryDepth: 2,
     wordCount: 700,
     content: '介绍项目团队、他们的专业知识以及公司在交付类似项目方面的相关经验。',
+    multiplier: 1,
   },
 ];
 
@@ -87,14 +93,21 @@ const defaultStyles: StyleSettingsType = {
   body: { font: '宋体', size: 12 },
 };
 
+const principleTemplates = {
+  tech: '整体原则：在本次方案中，我们将重点突出我方的技术优势和创新能力。强调我们如何利用前沿技术（如AI、云计算、大数据等）来为客户解决问题，并带来超越预期的价值。确保方案的专业性、前瞻性和可行性。',
+  economic: '整体原则：本次方案的核心是为客户提供最具性价比的解决方案。我们将重点阐述方案的成本效益、投资回报率（ROI）以及长期运营成本的节省。逻辑清晰地展示我们的定价优势，同时保证服务质量和项目交付。',
+  security: '整体原则：安全与可靠是本次方案的基石。我们将详细说明方案的系统稳定性、数据安全保障措施、风险控制体系和应急预案。向客户证明，选择我们就是选择了安心和稳定，确保其业务的连续性和数据的绝对安全。',
+};
+
 export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
   const [outline, setOutline] = useState<ProposalOutline>(mockOutline);
-  const [targetPageCount, setTargetPageCount] = useState(Math.round(initialTotalWords / WORDS_PER_PAGE));
+  const [totalWords, setTotalWords] = useState(initialTotalWords);
   const [styleSettings, setStyleSettings] = useState<StyleSettingsType>(defaultStyles);
+  const [overallPrinciple, setOverallPrinciple] = useState(principleTemplates.tech);
 
   useEffect(() => {
-    const totalWords = outline.reduce((sum, ch) => sum + ch.wordCount, 0);
-    setTargetPageCount(Math.round(totalWords / WORDS_PER_PAGE));
+    const newTotalWords = outline.reduce((sum, ch) => sum + ch.wordCount, 0);
+    setTotalWords(newTotalWords);
   }, [outline]);
 
 
@@ -106,19 +119,38 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
     setOutline(outline.map(ch => ch.id === id ? { ...ch, content: newContent } : ch));
   }
 
-  const handlePageCountChange = (id: string, newPageCount: number) => {
+  const handleSliderChange = (id: string, sliderValue: number) => {
     setOutline(prevOutline => 
-      prevOutline.map(ch => 
-        ch.id === id ? { ...ch, wordCount: newPageCount * WORDS_PER_PAGE } : ch
-      )
+      prevOutline.map(ch => {
+        if (ch.id === id) {
+          const newWordCount = sliderValue * ch.multiplier * WORDS_PER_PAGE;
+          return { ...ch, wordCount: newWordCount };
+        }
+        return ch;
+      })
     );
   };
   
+  const handleMultiplierChange = (id: string, newMultiplier: string) => {
+     setOutline(prevOutline => {
+      const currentChapter = prevOutline.find(ch => ch.id === id);
+      if (!currentChapter) return prevOutline;
+
+      const sliderValue = Math.round(currentChapter.wordCount / (currentChapter.multiplier * WORDS_PER_PAGE));
+      const newMult = parseInt(newMultiplier, 10);
+      const newWordCount = sliderValue * newMult * WORDS_PER_PAGE;
+
+      return prevOutline.map(ch => 
+        ch.id === id ? { ...ch, multiplier: newMult, wordCount: newWordCount } : ch
+      );
+    });
+  }
+
   const handleDirectoryDepthChange = (id: string, newDepth: string) => {
     setOutline(outline.map(ch => ch.id === id ? { ...ch, directoryDepth: parseInt(newDepth, 10) } : ch));
   }
   
-  const totalWords = outline.reduce((sum, ch) => sum + ch.wordCount, 0);
+  const targetPageCount = Math.round(totalWords / WORDS_PER_PAGE);
 
   return (
     <Card className="w-full max-w-4xl mx-auto">
@@ -127,84 +159,119 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
         <CardDescription>
         审查并调整AI建议的方案大纲。您可以直接拖动滑块调整篇幅，或展开以编辑更多细节。
         </CardDescription>
-        <div className="flex items-center gap-4 pt-4">
-          <div className='space-y-2 w-40'>
-            <Label htmlFor="target-pages">目标总页数 (约)</Label>
-            <Input
-              id="target-pages"
-              type="number"
-              value={targetPageCount}
-              readOnly
-              className="w-full font-bold text-lg"
+
+        <div className='space-y-4 pt-4'>
+           <div className="space-y-2">
+            <Label htmlFor="overall-principle">内容生成总纲</Label>
+              <Tabs defaultValue="tech" className="w-full">
+                <TabsList className='grid w-full grid-cols-3'>
+                  <TabsTrigger value="tech" onClick={() => setOverallPrinciple(principleTemplates.tech)}>技术领先型</TabsTrigger>
+                  <TabsTrigger value="economic" onClick={() => setOverallPrinciple(principleTemplates.economic)}>经济实用型</TabsTrigger>
+                  <TabsTrigger value="security" onClick={() => setOverallPrinciple(principleTemplates.security)}>安全可靠型</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            <Textarea
+              id="overall-principle"
+              value={overallPrinciple}
+              onChange={(e) => setOverallPrinciple(e.target.value)}
+              placeholder="例如：本次方案重点突出我方的技术优势和创新能力..."
+              rows={4}
             />
           </div>
-          <div className="text-sm text-muted-foreground pt-7">
-            <p>总字数: {totalWords} 字</p>
-            <p>基于每页 {WORDS_PER_PAGE} 字估算</p>
+          <div className="flex items-center gap-4">
+            <div className='space-y-2 w-40'>
+              <Label htmlFor="target-pages">目标总页数 (约)</Label>
+              <Input
+                id="target-pages"
+                type="number"
+                value={targetPageCount}
+                readOnly
+                className="w-full font-bold text-lg"
+              />
+            </div>
+            <div className="text-sm text-muted-foreground pt-7">
+              <p>总字数: {totalWords} 字</p>
+              <p>基于每页 {WORDS_PER_PAGE} 字估算</p>
+            </div>
           </div>
         </div>
       </CardHeader>
       <CardContent>
         <Accordion type="single" collapsible className="w-full" >
-          {outline.map((chapter) => (
-            <AccordionItem value={chapter.id} key={chapter.id}>
-              <div className='flex items-center gap-4 px-2 py-2 group'>
-                <AccordionTrigger className='text-lg hover:no-underline flex-1 py-0 px-2 rounded-sm data-[state=open]:bg-muted/50'>
-                  <Input 
-                      value={chapter.title} 
-                      onChange={(e) => handleTitleChange(chapter.id, e.target.value)}
-                      className="text-lg font-medium border-none focus-visible:ring-1 focus-visible:ring-ring bg-transparent"
-                      onClick={(e) => e.stopPropagation()}
-                    />
-                </AccordionTrigger>
-                <div className='flex items-center gap-3 w-48' onClick={(e) => e.stopPropagation()}>
-                    <Slider
-                      value={[Math.round(chapter.wordCount / WORDS_PER_PAGE)]}
-                      onValueChange={(value) => handlePageCountChange(chapter.id, value[0])}
-                      max={50}
-                      step={1}
-                      className="w-full"
-                    />
-                    <span className="text-sm font-medium text-muted-foreground whitespace-nowrap w-20 text-right">
-                      {Math.round(chapter.wordCount / WORDS_PER_PAGE)} 页
-                    </span>
-                </div>
-              </div>
-              <AccordionContent className="space-y-4 pt-2 px-4 pb-4 border-t mt-2">
-                <div className='space-y-2'>
-                  <Label htmlFor={`content-${chapter.id}`}>章节描述</Label>
-                  <Textarea
-                    id={`content-${chapter.id}`}
-                    value={chapter.content}
-                    onChange={(e) => handleContentChange(chapter.id, e.target.value)}
-                    rows={3}
-                    className="text-base"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className='space-y-2'>
-                    <Label htmlFor={`depth-${chapter.id}`}>预设目录层数</Label>
-                    <Select 
-                      value={String(chapter.directoryDepth)} 
-                      onValueChange={(value) => handleDirectoryDepthChange(chapter.id, value)}
-                    >
-                      <SelectTrigger id={`depth-${chapter.id}`}>
-                        <SelectValue placeholder="选择深度" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="1">1 层</SelectItem>
-                        <SelectItem value="2">2 层</SelectItem>
-                        <SelectItem value="3">3 层</SelectItem>
-                        <SelectItem value="4">4 层</SelectItem>
-                        <SelectItem value="5">5 层</SelectItem>
-                      </SelectContent>
-                    </Select>
-                     <p className='text-xs text-muted-foreground'>这一章预计要有几层目录深度。</p>
+          {outline.map((chapter) => {
+            const sliderValue = Math.round(chapter.wordCount / (chapter.multiplier * WORDS_PER_PAGE));
+            const finalPageCount = Math.round(chapter.wordCount / WORDS_PER_PAGE);
+
+            return (
+              <AccordionItem value={chapter.id} key={chapter.id}>
+                <div className='flex items-center gap-2 px-2 py-2 group'>
+                  <AccordionTrigger className='text-lg hover:no-underline flex-1 py-0 px-2 rounded-sm data-[state=open]:bg-muted/50'>
+                    <Input 
+                        value={chapter.title} 
+                        onChange={(e) => handleTitleChange(chapter.id, e.target.value)}
+                        className="text-lg font-medium border-none focus-visible:ring-1 focus-visible:ring-ring bg-transparent"
+                        onClick={(e) => e.stopPropagation()}
+                      />
+                  </AccordionTrigger>
+                  <div className='flex items-center gap-2 w-64' onClick={(e) => e.stopPropagation()}>
+                      <Slider
+                        value={[sliderValue]}
+                        onValueChange={(value) => handleSliderChange(chapter.id, value[0])}
+                        max={100}
+                        step={1}
+                        className="w-full"
+                      />
+                      <Select value={String(chapter.multiplier)} onValueChange={(val) => handleMultiplierChange(chapter.id, val)}>
+                          <SelectTrigger className="w-[70px]">
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                              <SelectItem value="1">x1</SelectItem>
+                              <SelectItem value="5">x5</SelectItem>
+                              <SelectItem value="10">x10</SelectItem>
+                          </SelectContent>
+                      </Select>
+                      <span className="text-sm font-medium text-muted-foreground whitespace-nowrap w-20 text-right">
+                        {finalPageCount} 页
+                      </span>
                   </div>
                 </div>
-              </AccordionContent>
-            </AccordionItem>
-          ))}
+                <AccordionContent className="space-y-4 pt-2 px-4 pb-4 border-t mt-2">
+                  <div className='space-y-2'>
+                    <Label htmlFor={`content-${chapter.id}`}>章节描述</Label>
+                    <Textarea
+                      id={`content-${chapter.id}`}
+                      value={chapter.content}
+                      onChange={(e) => handleContentChange(chapter.id, e.target.value)}
+                      rows={3}
+                      className="text-base"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className='space-y-2'>
+                      <Label htmlFor={`depth-${chapter.id}`}>预设目录层数</Label>
+                      <Select 
+                        value={String(chapter.directoryDepth)} 
+                        onValueChange={(value) => handleDirectoryDepthChange(chapter.id, value)}
+                      >
+                        <SelectTrigger id={`depth-${chapter.id}`}>
+                          <SelectValue placeholder="选择深度" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="1">1 层</SelectItem>
+                          <SelectItem value="2">2 层</SelectItem>
+                          <SelectItem value="3">3 层</SelectItem>
+                          <SelectItem value="4">4 层</SelectItem>
+                          <SelectItem value="5">5 层</SelectItem>
+                        </SelectContent>
+                      </Select>
+                       <p className='text-xs text-muted-foreground'>这一章预计要有几层目录深度。</p>
+                    </div>
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+            )
+          })}
         </Accordion>
       </CardContent>
       <CardFooter className="flex justify-end gap-2">

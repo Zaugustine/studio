@@ -11,6 +11,7 @@ export type ProposalChapter = {
   content: string;
   directoryDepth: number; // Changed from level
   weight?: number;
+  multiplier: number;
 };
 
 export type ProposalOutline = ProposalChapter[];
