@@ -9,7 +9,7 @@ export type ProposalChapter = {
   title: string;
   wordCount: number;
   content: string;
-  level: number;
+  directoryDepth: number; // Changed from level
   weight?: number;
 };
 
