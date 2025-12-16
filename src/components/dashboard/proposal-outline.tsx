@@ -27,11 +27,14 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-import { Settings, Trash2, PlusCircle, BookUser } from 'lucide-react';
+import { Settings, Trash2, PlusCircle, Sparkles, Loader2, Copy } from 'lucide-react';
 import { StyleSettings } from './style-settings';
 import { Slider } from '@/components/ui/slider';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { PrincipleTemplateManager } from './principle-template-manager';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { refineProposalContent } from '@/ai/flows/refine-proposal-content';
+import { useToast } from '@/hooks/use-toast';
 
 
 interface ProposalOutlineProps {
@@ -97,8 +100,8 @@ const defaultStyles: StyleSettingsType = {
 
 const defaultPrincipleTemplates: PrincipleTemplate[] = [
     { id: 'tech', title: '技术领先型', content: '整体原则：在本次方案中，我们将重点突出我方的技术优势和创新能力。强调我们如何利用前沿技术（如AI、云计算、大数据等）来为客户解决问题，并带来超越预期的价值。确保方案的专业性、前瞻性和可行性。' },
-    { id: 'economic', title: '经济实用型', content: '整体原则：本次方案的核心是为客户提供最具性价比的解决方案。我们将重点阐述方案的成本效益、投资回报率（ROI）以及长期运营成本的节省。逻辑清晰地展示我们的定价优势，同时保证服务质量和项目交付。' },
-    { id: 'security', title: '安全可靠型', content: '整体原则：安全与可靠是本次方案的基石。我们将详细说明方案的系统稳定性、数据安全保障措施、风险控制体系和应急预案。向客户证明，选择我们就是选择了安心和稳定，确保其业务的连续性和数据的绝对安全。' },
+    { id: 'economic', title: '经济实用型', content: '本次方案的核心是为客户提供最具性价比的解决方案。我们将重点阐述方案的成本效益、投资回报率（ROI）以及长期运营成本的节省。逻辑清晰地展示我们的定价优势，同时保证服务质量和项目交付。' },
+    { id: 'security', title: '安全可靠型', content: '安全与可靠是本次方案的基石。我们将详细说明方案的系统稳定性、数据安全保障措施、风险控制体系和应急预案。向客户证明，选择我们就是选择了安心和稳定，确保其业务的连续性和数据的绝对安全。' },
 ];
 
 export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
@@ -107,7 +110,15 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
   const [styleSettings, setStyleSettings] = useState<StyleSettingsType>(defaultStyles);
   const [principleTemplates, setPrincipleTemplates] = useState<PrincipleTemplate[]>([]);
   const [overallPrinciple, setOverallPrinciple] = useState('');
-  const [isTemplateManagerOpen, setIsTemplateManagerOpen] = useState(false);
+  
+  // State for AI refinement dialog
+  const [isRefineDialogOpen, setIsRefineDialogOpen] = useState(false);
+  const [refiningChapter, setRefiningChapter] = useState<ProposalOutline[number] | null>(null);
+  const [refineInstruction, setRefineInstruction] = useState('');
+  const [isRefining, setIsRefining] = useState(false);
+  const [refinedContent, setRefinedContent] = useState('');
+  const { toast } = useToast();
+
 
   useEffect(() => {
     try {
@@ -179,9 +190,8 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
       const currentChapter = prevOutline.find(ch => ch.id === id);
       if (!currentChapter) return prevOutline;
 
-      // Recalculate slider value based on current word count and NEW multiplier to keep word count consistent
       const newMult = parseInt(newMultiplier, 10);
-      const newWordCount = currentChapter.wordCount; // Keep word count, slider will adjust
+      const newWordCount = currentChapter.wordCount;
       
       return prevOutline.map(ch => 
         ch.id === id ? { ...ch, multiplier: newMult, wordCount: newWordCount } : ch
@@ -207,6 +217,52 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
 
   const handleDeleteChapter = (id: string) => {
     setOutline(outline.filter(ch => ch.id !== id));
+  };
+  
+  const handleOpenRefineDialog = (chapter: ProposalOutline[number]) => {
+    setRefiningChapter(chapter);
+    setRefinedContent('');
+    setRefineInstruction('');
+    setIsRefineDialogOpen(true);
+  };
+
+  const handleRefineContent = async () => {
+    if (!refiningChapter || !refineInstruction) return;
+    setIsRefining(true);
+    setRefinedContent('');
+    try {
+      const result = await refineProposalContent({
+        chapterContent: refiningChapter.content,
+        userInstructions: refineInstruction,
+        proposalOutline: JSON.stringify(outline.map(o => ({title: o.title, content: o.content}))),
+      });
+      setRefinedContent(result.refinedContent);
+    } catch (error) {
+      console.error("Content refinement failed:", error);
+      toast({
+        variant: "destructive",
+        title: "内容优化失败",
+        description: "调用AI服务时出错，请稍后再试。",
+      });
+    } finally {
+      setIsRefining(false);
+    }
+  };
+  
+  const handleCopyRefinedContent = () => {
+    if (!refinedContent) return;
+    navigator.clipboard.writeText(refinedContent).then(() => {
+       toast({
+        title: "复制成功",
+        description: "已将优化后的内容复制到剪贴板。",
+      });
+    }, (err) => {
+      toast({
+        variant: "destructive",
+        title: "复制失败",
+        description: "无法将内容复制到剪贴板。",
+      });
+    });
   };
   
   const targetPageCount = Math.round(totalWords / WORDS_PER_PAGE);
@@ -326,7 +382,13 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
                 </div>
                 <AccordionContent className="space-y-4 pt-2 px-4 pb-4 border-t mt-2">
                   <div className='space-y-2'>
-                    <Label htmlFor={`content-${chapter.id}`}>章节描述</Label>
+                    <div className="flex justify-between items-center">
+                      <Label htmlFor={`content-${chapter.id}`}>章节描述</Label>
+                      <Button variant="ghost" size="sm" onClick={() => handleOpenRefineDialog(chapter)}>
+                        <Sparkles className="mr-2 h-4 w-4" />
+                        AI润色
+                      </Button>
+                    </div>
                     <Textarea
                       id={`content-${chapter.id}`}
                       value={chapter.content}
@@ -387,6 +449,58 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
             </Button>
         </div>
       </CardFooter>
+      
+       <Dialog open={isRefineDialogOpen} onOpenChange={setIsRefineDialogOpen}>
+        <DialogContent className="sm:max-w-[625px]">
+          <DialogHeader>
+            <DialogTitle>AI 章节描述润色</DialogTitle>
+            <DialogDescription>
+              优化【{refiningChapter?.title}】的章节描述。输入您的指令，AI将生成优化建议。
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4 py-4">
+            <div className="space-y-2">
+              <Label>当前描述</Label>
+              <Textarea readOnly value={refiningChapter?.content} rows={3} />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="refine-instruction">您的指令</Label>
+              <Textarea
+                id="refine-instruction"
+                placeholder="例如：让这段话听起来更专业、更有说服力。"
+                value={refineInstruction}
+                onChange={(e) => setRefineInstruction(e.target.value)}
+                rows={2}
+              />
+            </div>
+             {isRefining && (
+              <div className="flex items-center justify-center gap-2 text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                <span>正在生成中...</span>
+              </div>
+            )}
+            {refinedContent && (
+              <div className="space-y-2">
+                <div className='flex items-center justify-between'>
+                    <Label>优化后描述</Label>
+                    <Button variant="ghost" size="sm" onClick={handleCopyRefinedContent}>
+                        <Copy className="mr-2 h-4 w-4" />
+                        复制
+                    </Button>
+                </div>
+                <Textarea readOnly value={refinedContent} rows={5} className="bg-secondary" />
+              </div>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setIsRefineDialogOpen(false)}>取消</Button>
+            <Button onClick={handleRefineContent} disabled={isRefining || !refineInstruction}>
+              {isRefining ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+              生成
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </Card>
   );
 }
