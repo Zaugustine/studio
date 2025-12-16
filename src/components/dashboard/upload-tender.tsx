@@ -32,15 +32,15 @@ export function UploadTender({ onAnalysisComplete }: UploadTenderProps) {
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files && event.target.files[0]) {
       const selectedFile = event.target.files[0];
-      setFileName(selectedFile.name);
       setFile(selectedFile);
+      setFileName(selectedFile.name);
     }
   };
 
   const fileToText = (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
-      if (file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+      if (file.type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' && mammoth) {
         reader.onload = (event) => {
           const arrayBuffer = event.target?.result;
           if (arrayBuffer) {
@@ -48,7 +48,7 @@ export function UploadTender({ onAnalysisComplete }: UploadTenderProps) {
               .then(result => resolve(result.value))
               .catch(reject);
           } else {
-            reject(new Error("Couldn't read file"));
+            reject(new Error("无法读取 .docx 文件。"));
           }
         };
         reader.onerror = reject;
@@ -60,12 +60,13 @@ export function UploadTender({ onAnalysisComplete }: UploadTenderProps) {
          reader.onerror = reject;
          reader.readAsText(file);
       } else {
+        // Fallback for other text-based file types
         const reader = new FileReader();
         reader.onload = () => {
           resolve(reader.result as string);
         };
         reader.onerror = reject;
-        reader.readAsDataURL(file);
+        reader.readAsText(file, "UTF-8");
       }
     });
   };
@@ -79,12 +80,18 @@ export function UploadTender({ onAnalysisComplete }: UploadTenderProps) {
       const tenderDocumentText = await fileToText(file);
       const details = await extractProjectDetails({ tenderDocumentText });
       onAnalysisComplete(details); 
-    } catch (error) {
-      console.error("Analysis failed:", error);
+    } catch (error: any) {
+      console.error("分析失败:", error);
+      
+      let description = "无法处理您的文件。请检查文件格式或稍后再试。";
+      if (error.message && error.message.includes('429')) {
+        description = "AI请求过于频繁，请稍等一分钟后再试。";
+      }
+
       toast({
         variant: "destructive",
         title: "分析失败",
-        description: "无法处理您的文件。请检查文件格式或稍后再试。",
+        description: description,
       });
     } finally {
       setIsAnalyzing(false);
@@ -101,18 +108,18 @@ export function UploadTender({ onAnalysisComplete }: UploadTenderProps) {
       </CardHeader>
       <CardContent className="space-y-6">
         <div className="space-y-2">
-          <Label htmlFor="tender-file">标书文件 (.pdf, .docx)</Label>
+          <Label htmlFor="tender-file">标书文件 (.pdf, .docx, .txt)</Label>
           <div className="flex gap-2">
             <Input
               id="tender-file"
               type="file"
               onChange={handleFileChange}
               className="cursor-pointer"
-              accept=".pdf,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              accept=".pdf,.doc,.docx,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.txt"
             />
             <Button
               onClick={handleAnalyze}
-              disabled={isAnalyzing || !fileName}
+              disabled={isAnalyzing || !file}
               className="bg-primary hover:bg-primary/90"
             >
               {isAnalyzing ? (
@@ -123,9 +130,9 @@ export function UploadTender({ onAnalysisComplete }: UploadTenderProps) {
               <span className="ml-2 hidden sm:inline">分析</span>
             </Button>
           </div>
-          {fileName && !isAnalyzing && (
+          {fileName && (
             <p className="text-sm text-muted-foreground mt-2">
-              准备分析: {fileName}
+              {isAnalyzing ? `正在分析: ${fileName}...` : `准备分析: ${fileName}`}
             </p>
           )}
         </div>
