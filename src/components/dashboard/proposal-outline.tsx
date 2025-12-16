@@ -265,9 +265,9 @@ export function ProposalOutline({ onOutlineConfirmed }: ProposalOutlineProps) {
                           type="number"
                           value={finalPageCount}
                           onChange={(e) => handlePageCountChange(chapter.id, e.target.value)}
-                          className="w-full pr-7 text-right"
+                          className="w-full pr-7 text-right [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                         />
-                        <span className="absolute right-2 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">
+                        <span className="absolute right-2 top-1/2 -translate-y-1/2 text-sm text-muted-foreground pointer-events-none">
                           页
                         </span>
                       </div>
