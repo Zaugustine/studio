@@ -42,6 +42,7 @@ export function UploadTender({ onAnalysisComplete }: UploadTenderProps) {
       const selectedFile = event.target.files[0];
       setFileName(selectedFile.name);
       setFile(selectedFile);
+      setAnalysisResult(null);
     }
   };
 
