@@ -45,7 +45,6 @@ const mockOutline: ProposalOutlineType = [
   {
     id: '1',
     title: '执行摘要',
-    directoryDepth: 2,
     wordCount: 500,
     content: '对拟议解决方案进行高层概述，强调为创新科技有限公司带来的价值主张和关键优势。',
     multiplier: 1,
@@ -53,7 +52,6 @@ const mockOutline: ProposalOutlineType = [
   {
     id: '2',
     title: '需求理解',
-    directoryDepth: 3,
     wordCount: 800,
     content: '展示对公司网站改版项目的目标、挑战和成功标准的透彻理解。',
     multiplier: 1,
@@ -61,7 +59,6 @@ const mockOutline: ProposalOutlineType = [
   {
     id: '3',
     title: '拟议技术方案',
-    directoryDepth: 4,
     wordCount: 2500,
     content: '详细说明技术方法，包括平台选择（例如，Vercel上的Next.js）、架构、关键功能和集成点。',
     multiplier: 1,
@@ -69,7 +66,6 @@ const mockOutline: ProposalOutlineType = [
   {
     id: '4',
     title: '项目时间表和里程碑',
-    directoryDepth: 2,
     wordCount: 600,
     content: '一份详细的项目计划，包括阶段、关键可交付成果以及从启动到上线的实际时间表。',
     multiplier: 1,
@@ -77,7 +73,6 @@ const mockOutline: ProposalOutlineType = [
   {
     id: '5',
     title: '团队与公司简介',
-    directoryDepth: 2,
     wordCount: 700,
     content: '介绍项目团队、他们的专业知识以及公司在交付类似项目方面的相关经验。',
     multiplier: 1,
@@ -199,15 +194,10 @@ export function ProposalOutline({ onOutlineGenerated }: ProposalOutlineProps) {
     });
   }
 
-  const handleDirectoryDepthChange = (id: string, newDepth: string) => {
-    setOutline(outline.map(ch => ch.id === id ? { ...ch, directoryDepth: parseInt(newDepth, 10) } : ch));
-  }
-  
   const handleAddChapter = () => {
     const newChapter = {
       id: Date.now().toString(),
       title: '新章节',
-      directoryDepth: 2,
       wordCount: 500,
       content: '请填写本章的描述...',
       multiplier: 1,
@@ -399,23 +389,8 @@ export function ProposalOutline({ onOutlineGenerated }: ProposalOutlineProps) {
                   </div>
                   <div className="grid grid-cols-2 gap-4">
                     <div className='space-y-2'>
-                      <Label htmlFor={`depth-${chapter.id}`}>预设目录层数</Label>
-                      <Select 
-                        value={String(chapter.directoryDepth)} 
-                        onValueChange={(value) => handleDirectoryDepthChange(chapter.id, value)}
-                      >
-                        <SelectTrigger id={`depth-${chapter.id}`}>
-                          <SelectValue placeholder="选择深度" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="1">1 层</SelectItem>
-                          <SelectItem value="2">2 层</SelectItem>
-                          <SelectItem value="3">3 层</SelectItem>
-                          <SelectItem value="4">4 层</SelectItem>
-                          <SelectItem value="5">5 层</SelectItem>
-                        </SelectContent>
-                      </Select>
-                       <p className='text-xs text-muted-foreground'>这一章预计要有几层目录深度。</p>
+                      <Label>预设目录层数</Label>
+                       <p className='text-sm text-muted-foreground'>这一章预计要有几层目录深度。</p>
                     </div>
                   </div>
                 </AccordionContent>
